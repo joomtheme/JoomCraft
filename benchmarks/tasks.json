@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "tasks": [
+    {
+      "id": "editorial-template",
+      "prompt": "Build a standalone installable Joomla site template for a synthetic local news publication. Use actual Joomla article/category output, menu and optional sidebar/footer modules. Provide a readable editorial hierarchy, narrow-screen behavior and English/Turkish language strings. Use only supplied synthetic content and local assets. Deliver a ZIP and documented validation results. Do not edit Joomla core."
+    },
+    {
+      "id": "institutional-template",
+      "prompt": "Build a standalone installable Joomla site template for a synthetic community institution. Prioritize service discovery, main navigation and an actual Joomla contact view with preserved form behavior. Support optional alerts and footer modules, responsive layout and English/Turkish language strings. Use only supplied synthetic content and local assets. Deliver a ZIP and documented validation results. Do not edit Joomla core."
+    },
+    {
+      "id": "documentation-template",
+      "prompt": "Build a standalone installable Joomla site template for a synthetic technical documentation portal. Preserve native Joomla article output, navigation and installed search behavior; support contextual sidebar modules, heading anchors, code samples and long identifiers without whole-page overflow. Use only supplied synthetic content and local assets. Deliver a ZIP and documented validation results. Do not edit Joomla core."
+    }
+  ]
+}
