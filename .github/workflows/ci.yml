@@ -32,6 +32,14 @@ jobs:
           python3 -m zipfile -e "$work/starter.zip" "$work/template"
           python3 packages/joomlint/joomlint.py scan "$work/template" --format json > static-report.json
           cat static-report.json
+      - name: Build and lint JoomForge notice module
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          python3 examples/extensions/build.py --output "$work/notice.zip" --lint-php
+          php -n -l docker/module-fixture.php
       - name: Publish static report
         if: always()
         uses: actions/upload-artifact@v4
@@ -64,7 +72,7 @@ jobs:
       - name: Validate browser checks on known fixtures
         run: python3 -m unittest discover -s packages/joomlint/browser -v
       - name: Build, install and audit Joomla
-        run: python3 docker/smoke.py --joomla ${{ matrix.joomla }} --report runtime-report.json --browser-out browser-report --axe packages/joomlint/browser/node_modules/axe-core/axe.min.js
+        run: python3 docker/smoke.py --joomla ${{ matrix.joomla }} --report runtime-report.json --browser-out browser-report --axe packages/joomlint/browser/node_modules/axe-core/axe.min.js --with-module
       - name: Publish runtime report
         if: always()
         uses: actions/upload-artifact@v4
