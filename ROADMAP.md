@@ -14,9 +14,11 @@ Draft scope; dates and versions are planning targets, not commitments.
 
 - [x] Draft joomla-core SKILL.md and references
 - [x] Draft joomla-design SKILL.md and references
-- [ ] Create joomla-template SKILL.md
+- [x] Draft joomla-template SKILL.md and references
 - [ ] Validate frontmatter and client discovery
-- [ ] Build one native Joomla template fixture and one override fixture
+- [x] Add native Joomla template fixture source and ZIP builder
+- [ ] Execute ZIP builder and PHP syntax checks
+- [ ] Add one override fixture
 - [x] Draft three initial design systems (editorial, institutional, documentation)
 - [ ] Validate design systems in native Joomla template fixtures
 - [ ] Demonstrate native dynamic content, navigation and module positions
