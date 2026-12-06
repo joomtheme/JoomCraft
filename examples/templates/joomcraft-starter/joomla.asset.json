@@ -1,0 +1,13 @@
+{
+  "name": "joomcraft_starter",
+  "version": "0.1.0",
+  "description": "Local stylesheet for JoomCraft starter",
+  "assets": [
+    {
+      "name": "template.joomcraft-starter",
+      "type": "style",
+      "uri": "media/templates/site/joomcraft_starter/css/template.css",
+      "version": "auto"
+    }
+  ]
+}
