@@ -62,19 +62,35 @@ def run(major, browser_out=None, axe_path=None):
             base = "http://" + port
             deadline = time.monotonic() + 300
             ready = False
+            result["readiness"] = {"configuration_present": False, "http_status": None}
             while time.monotonic() < deadline:
-                probe = dc("exec", "-T", "joomla", "test", "-f", "/var/www/html/templates/joomcraft_starter/index.php", timeout=15, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                probe = dc("exec", "-T", "joomla", "test", "-f", "/var/www/html/configuration.php", timeout=15, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                result["readiness"]["configuration_present"] = probe.returncode == 0
                 if probe.returncode == 0:
                     try:
                         status, body = fetch(base + "/")
-                        if status == 200 and "JoomLab Fixture" in body:
+                        result["readiness"]["http_status"] = status
+                        if status == 200:
                             ready = True
                             break
-                    except (OSError, ValueError):
-                        pass
+                    except (OSError, ValueError) as exc:
+                        result["readiness"]["http_error_type"] = type(exc).__name__
+                        if getattr(exc, "code", None):
+                            result["readiness"]["http_status"] = exc.code
                 time.sleep(5)
-            check("automatic installation and HTTP readiness", ready)
-            dc("exec", "-T", "joomla", "php", "/joomlab/activate.php", check=True, timeout=30)
+            check("CMS bootstrap and HTTP readiness", ready)
+            installed = dc("exec", "-T", "--user", "www-data", "joomla", "php", "cli/joomla.php",
+                           "extension:install", "--path=/fixtures/starter.zip", "--no-interaction",
+                           capture_output=True, text=True, timeout=120)
+            result["installer_exit_code"] = installed.returncode
+            if installed.returncode != 0:
+                diagnostic = installed.stdout + "\n" + installed.stderr
+                for secret in (env["JOOMLAB_ADMIN_PASSWORD"], env["JOOMLAB_DB_PASSWORD"]):
+                    diagnostic = diagnostic.replace(secret, "[redacted]")
+                result["installer_diagnostic"] = diagnostic[-2000:]
+            check("explicit starter extension installation", installed.returncode == 0)
+            activated = dc("exec", "-T", "joomla", "php", "/joomlab/activate.php", timeout=30)
+            check("fixture template activation", activated.returncode == 0)
             status, body = fetch(base + "/")
             check("starter is active", status == 200 and 'class="jc-site"' in body and 'id="jc-main"' in body)
             check("stylesheet referenced", "/media/templates/site/joomcraft_starter/css/template.css" in body)
@@ -101,6 +117,15 @@ def run(major, browser_out=None, axe_path=None):
             result["error_type"] = type(exc).__name__
         finally:
             if started:
+                if result["outcome"] != "pass":
+                    try:
+                        logs = dc("logs", "--no-color", "--tail", "60", "joomla", capture_output=True, text=True, timeout=20)
+                        diagnostic = logs.stdout + "\n" + logs.stderr
+                        for secret in (env["JOOMLAB_ADMIN_PASSWORD"], env["JOOMLAB_DB_PASSWORD"]):
+                            diagnostic = diagnostic.replace(secret, "[redacted]")
+                        result["joomla_diagnostic"] = diagnostic[-6000:]
+                    except (OSError, subprocess.SubprocessError):
+                        result["diagnostic_unavailable"] = True
                 try:
                     dc("down", "--volumes", "--remove-orphans", check=True, timeout=120)
                 except (OSError, subprocess.SubprocessError):
