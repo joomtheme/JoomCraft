@@ -55,6 +55,12 @@ Exit gate: required checks run reproducibly and known blocking defects are detec
 
 ## Phase 4 — Public beta and v1.0
 
+- [x] Add JoomBench paired planning, draft task catalog and descriptive aggregation CLI
+- [x] Add synthetic unit tests and wire them into CI
+- [ ] Verify JoomBench unit tests in CI
+- [ ] Freeze starting fixtures, hidden acceptance tests and agent execution harness
+- [ ] Run blinded JoomCritic reviews on matching visual evidence
+
 - [ ] Run paired skill-on/skill-off benchmarks on identical tasks, models and budgets, with multiple runs
 - [ ] Publish prompts, environment, sample sizes, failures and scoring rules
 - [ ] Review results with community contributors
