@@ -41,7 +41,7 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: static
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -52,12 +52,23 @@ jobs:
           persist-credentials: false
       - name: Docker availability
         run: docker compose version
-      - name: Build, install and HTTP smoke test
-        run: python3 docker/smoke.py --joomla ${{ matrix.joomla }} --report runtime-report.json
+      - name: Install browser audit dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/joomlint-browser-venv"
+          echo "$RUNNER_TEMP/joomlint-browser-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/joomlint-browser-venv/bin/python" -m pip install -r packages/joomlint/browser/requirements.txt
+          "$RUNNER_TEMP/joomlint-browser-venv/bin/python" -m playwright install --with-deps chromium
+          npm install --prefix packages/joomlint/browser --ignore-scripts --no-audit --no-fund
+      - name: Validate browser checks on known fixtures
+        run: python3 -m unittest discover -s packages/joomlint/browser -v
+      - name: Build, install and audit Joomla
+        run: python3 docker/smoke.py --joomla ${{ matrix.joomla }} --report runtime-report.json --browser-out browser-report --axe packages/joomlint/browser/node_modules/axe-core/axe.min.js
       - name: Publish runtime report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: joomlab-joomla-${{ matrix.joomla }}
-          path: runtime-report.json
+          path: |
+            runtime-report.json
+            browser-report/
           if-no-files-found: ignore
