@@ -6,7 +6,7 @@
     {
       "name": "template.joomcraft-starter",
       "type": "style",
-      "uri": "template.css",
+      "uri": "media/templates/site/joomcraft_starter/css/template.css",
       "version": "auto"
     }
   ]
