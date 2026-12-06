@@ -8,7 +8,7 @@ Status: draft; no implementation or compatibility claim is implied.
 - Versioned reference material, fetched or checked against primary sources; minimal instructions in each SKILL.md with optional references/, scripts/ and assets/.
 - Design systems: content scenarios, tokens, typography, layouts, module positions and accessibility requirements.
 - JoomLint: proposed optional CLI orchestrating existing static analyzers and browser tests; adapters must return explicit pass/fail/skip/error results.
-- Fixtures and benchmarks: reproducible installation and rendering tasks, isolated from production.
+- Fixtures and benchmarks: reproducible installation and rendering tasks, isolated from production. JoomBench provides paired plans and descriptive aggregation under benchmarks/; the agent execution harness and frozen acceptance fixtures remain future work.
 
 ## Proposed repository layout
 
