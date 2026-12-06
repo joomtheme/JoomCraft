@@ -11,7 +11,7 @@ Disposable integration lab for JoomCraft, developed by Joomla! Türkiye. Develop
 | joomla:5.4.12-php8.3-apache | 8.3 | mariadb:11.4 |
 | joomla:6.2.2-php8.4-apache | 8.4 | mariadb:11.4 |
 
-Joomla tags were listed in the official image documentation on 2026-12-06. Database and image tags can change; successful runs record image IDs. Full immutable digest pinning remains pending. These targets are not yet verified.
+Joomla tags were listed in the official image documentation on 2026-12-06. Database and image tags can change; successful runs record image IDs. Full immutable digest pinning remains pending. Both target tags passed the starter homepage smoke and browser audits in [CI run 47650577885](https://github.com/joomtheme/JoomCraft/actions/runs/47650577885); this is fixture-specific evidence, not general compatibility certification.
 
 ## Run
 
@@ -34,4 +34,4 @@ Install the dependencies described in [Browser Engine](../packages/joomlint/brow
 
     python3 docker/smoke.py --joomla 5 --report /tmp/lab5.json --browser-out /tmp/lab5-browser --axe packages/joomlint/browser/node_modules/axe-core/axe.min.js
 
-CI runs known good/bad browser fixtures before the Joomla matrix audit. The first static CI passed; both original integration jobs timed out at the combined installation/readiness gate (run 47648893863). CMS bootstrap and extension installation are now separate checks with sanitized fixture diagnostics. The root cause and successful rerun are not yet verified.
+CI runs known good/bad browser fixtures before the Joomla matrix audit. The first static CI passed; both original integration jobs timed out at the combined installation/readiness gate (run 47648893863). CMS bootstrap and extension installation are now separate checks with sanitized fixture diagnostics. A subsequent run failed at the extension installation stage; staging the ZIP in writable Joomla tmp resolved that gate. Explicit media asset paths resolved the remaining stylesheet check. Both target jobs passed in run 47650577885 with eight viewports each.
