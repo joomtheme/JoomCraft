@@ -31,7 +31,6 @@ services:
       JOOMLA_ADMIN_USERNAME: joomlabadmin
       JOOMLA_ADMIN_PASSWORD: ${JOOMLAB_ADMIN_PASSWORD:?required}
       JOOMLA_ADMIN_EMAIL: tester@example.invalid
-      JOOMLA_EXTENSIONS_PATHS: /fixtures/starter.zip
     volumes:
       - site_data:/var/www/html
       - type: bind
