@@ -1,3 +1,5 @@
+![JoomCraft — Build Joomla. Not AI Slop. | Joomla! Türkiye](assets/joomcraft-banner.svg)
+
 # JoomCraft
 
 **Build Joomla. Not AI Slop.**
