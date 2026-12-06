@@ -4,7 +4,7 @@ Status: draft; no implementation or compatibility claim is implied.
 
 ## Components
 
-- Portable Agent Skills under skills/: joomla-core, joomla-design, joomla-template.
+- Portable Agent Skills under skills/: joomla-core, joomla-design, joomla-template, joomla-critic, joomla-component, joomla-module and joomla-plugin. The last three form JoomForge; its first fixture is under examples/extensions/.
 - Versioned reference material, fetched or checked against primary sources; minimal instructions in each SKILL.md with optional references/, scripts/ and assets/.
 - Design systems: content scenarios, tokens, typography, layouts, module positions and accessibility requirements.
 - JoomLint: proposed optional CLI orchestrating existing static analyzers and browser tests; adapters must return explicit pass/fail/skip/error results.
