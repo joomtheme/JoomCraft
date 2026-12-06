@@ -20,6 +20,8 @@ jobs:
           php --version
       - name: JoomLint unit tests
         run: python3 -m unittest discover -s packages/joomlint -v
+      - name: JoomBench planning and summary tests
+        run: python3 -m unittest discover -s benchmarks -v
       - name: Build and scan starter archive
         shell: bash
         run: |
