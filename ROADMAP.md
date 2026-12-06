@@ -49,7 +49,11 @@ Exit gate: required checks run reproducibly and known blocking defects are detec
 
 ## Phase 3 — v0.3+ / Extension skills
 
-- [ ] Component, module and plugin skills
+- [x] Draft JoomForge component, module and plugin skills
+- [x] Add notice module source, ZIP builder and fixture-specific static validation
+- [x] Wire module install, configured/default output, escaping and publication checks into JoomLab CI
+- [ ] Verify module fixture static and runtime checks in CI
+- [ ] Add component and plugin implementation fixtures
 - [ ] ACL, multilingual behavior and security fixtures
 - [ ] Install, upgrade and uninstall lifecycle checks
 
@@ -57,7 +61,7 @@ Exit gate: required checks run reproducibly and known blocking defects are detec
 
 - [x] Add JoomBench paired planning, draft task catalog and descriptive aggregation CLI
 - [x] Add synthetic unit tests and wire them into CI
-- [ ] Verify JoomBench unit tests in CI
+- [x] Verify JoomBench unit tests in CI (run 47651751439)
 - [ ] Freeze starting fixtures, hidden acceptance tests and agent execution harness
 - [ ] Run blinded JoomCritic reviews on matching visual evidence
 
