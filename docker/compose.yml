@@ -1,0 +1,44 @@
+# Disposable local/CI test environment. Never use production credentials.
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: joomlab
+      MARIADB_USER: joomlab
+      MARIADB_PASSWORD: ${JOOMLAB_DB_PASSWORD:?required}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+  joomla:
+    image: ${JOOMLAB_IMAGE:?required}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1::80"
+    environment:
+      JOOMLA_DB_HOST: db
+      JOOMLA_DB_USER: joomlab
+      JOOMLA_DB_PASSWORD: ${JOOMLAB_DB_PASSWORD:?required}
+      JOOMLA_DB_NAME: joomlab
+      JOOMLA_SITE_NAME: JoomLab Fixture
+      JOOMLA_ADMIN_USER: JoomLab Tester
+      JOOMLA_ADMIN_USERNAME: joomlabadmin
+      JOOMLA_ADMIN_PASSWORD: ${JOOMLAB_ADMIN_PASSWORD:?required}
+      JOOMLA_ADMIN_EMAIL: tester@example.invalid
+      JOOMLA_EXTENSIONS_PATHS: /fixtures/starter.zip
+    volumes:
+      - site_data:/var/www/html
+      - type: bind
+        source: ${JOOMLAB_FIXTURE_DIR:?required}
+        target: /fixtures
+        read_only: true
+      - ./activate.php:/joomlab/activate.php:ro
+volumes:
+  db_data:
+  site_data:
