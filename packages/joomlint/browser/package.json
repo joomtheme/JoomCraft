@@ -1,0 +1,9 @@
+{
+  "name": "joomlint-browser-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development-only axe-core dependency for JoomLint browser checks",
+  "devDependencies": {
+    "axe-core": "4.14.1"
+  }
+}
