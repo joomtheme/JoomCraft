@@ -14,6 +14,6 @@ Use a new output filename. The builder validates the fixture's declared inventor
 
 Install only in a disposable Joomla instance, publish the module in a valid position, select menu assignments and configure the message. With no message the module uses a translated default. JoomLab can exercise the module on its starter template using the dedicated fixture option. The fixture helper modifies only the fresh test database; it is not an extension API or production deployment procedure.
 
-Intended targets: Joomla 5.4.12 and 6.2.2, matching JoomLab. Runtime results must be verified separately. Component and plugin implementations, full ACL, two-instance, multilingual runtime, update/uninstall and broader security tests remain pending.
+Intended targets: Joomla 5.4.12 and 6.2.2, matching JoomLab. The module fixture passed the static and runtime checks on both image targets in [CI run 47652283574](https://github.com/joomtheme/JoomCraft/actions/runs/47652283574). This does not establish general extension compatibility. Component and plugin implementations, full ACL, two-instance, multilingual runtime, update/uninstall and broader security tests remain pending.
 
 Developer: Joomla! Türkiye — https://joomlatr.org — info@joomlatr.org.
