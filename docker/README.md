@@ -35,3 +35,7 @@ Install the dependencies described in [Browser Engine](../packages/joomlint/brow
     python3 docker/smoke.py --joomla 5 --report /tmp/lab5.json --browser-out /tmp/lab5-browser --axe packages/joomlint/browser/node_modules/axe-core/axe.min.js
 
 CI runs known good/bad browser fixtures before the Joomla matrix audit. The first static CI passed; both original integration jobs timed out at the combined installation/readiness gate (run 47648893863). CMS bootstrap and extension installation are now separate checks with sanitized fixture diagnostics. A subsequent run failed at the extension installation stage; staging the ZIP in writable Joomla tmp resolved that gate. Explicit media asset paths resolved the remaining stylesheet check. Both target jobs passed in run 47650577885 with eight viewports each.
+
+## JoomForge notice module fixture
+
+Append `--with-module` to either smoke command to build and install the notice module, configure its single test instance in the starter template header, check default and changed text, verify HTML escaping, unpublish it and verify absence, then republish the default notice before browser checks. CI runs this option on both target images. The database helper is fixture-only and guarded; it is not a supported production configuration method. Runtime evidence for this new module remains pending.
