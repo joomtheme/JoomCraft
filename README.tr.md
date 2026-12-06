@@ -6,7 +6,7 @@
 
 JoomCraft, yapay zekâ kodlama ajanlarına sürdürülebilir, güvenli, erişilebilir ve özgün Joomla! siteleri ve eklentileri geliştirmeyi öğretmeyi amaçlayan, ajan bağımsız bir topluluk girişimidir.
 
-**Durum:** Planlama / pre-alpha. Henüz üretime hazır skill, CLI veya doğrulanmış uyumluluk bulunmamaktadır.
+**Durum:** Geliştirme / pre-alpha. Üç taslak skill, statik denetim aracı, başlangıç şablonu ve deneysel Docker/tarayıcı test altyapısı mevcut. Üretim veya CMS uyumluluğu henüz doğrulanmadı.
 
 [English](README.md) · [Manifesto](MANIFESTO.md) · [Mimari](ARCHITECTURE.md) · [Yol haritası](ROADMAP.md) · [Katkı](CONTRIBUTING.md)
 
@@ -21,6 +21,14 @@ JoomCraft, yapay zekâ kodlama ajanlarına sürdürülebilir, güvenli, erişile
 
 İlk hedef Joomla 5.4 ve 6.x sürümleridir. Kesin sürümler, PHP gereksinimleri ve ajan uyumluluğu testlerle belirlenecektir.
 
+## Geliştirme araçları
+
+- [JoomLint statik denetim motoru](packages/joomlint/)
+- [JoomLint Browser Engine](packages/joomlint/browser/)
+- [JoomLab test ortamı](docker/)
+- [Starter şablon örneği](examples/templates/)
+- [CI testleri](https://github.com/joomtheme/JoomCraft/actions)
+
 ## Proje geliştiricisi
 
 **Joomla! Türkiye**  
@@ -31,4 +39,4 @@ Türkiye'de doğdu. Dünya için geliştiriliyor.
 
 Bağımsız topluluk girişimidir; Joomla çekirdeğinin bir dağıtımı veya resmî onay iddiası değildir. Tasarım kalite yaklaşımında [Hallmark](https://github.com/nutlope/hallmark) ilham kaynaklarından biridir.
 
-Açık kaynak olarak yayınlanması hedeflenmektedir. Lisans seçimi geliştiricinin onayını beklemektedir.
+Depodaki [LICENSE](LICENSE) dosyasına bakınız (GNU GPL sürüm 2). Üçüncü taraf geliştirme araçları kendi lisanslarına tabidir.
