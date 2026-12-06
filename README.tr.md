@@ -6,7 +6,7 @@
 
 JoomCraft, yapay zekâ kodlama ajanlarına sürdürülebilir, güvenli, erişilebilir ve özgün Joomla! siteleri ve eklentileri geliştirmeyi öğretmeyi amaçlayan, ajan bağımsız bir topluluk girişimidir.
 
-**Durum:** Geliştirme / pre-alpha. Üç taslak skill, statik denetim aracı, başlangıç şablonu ve deneysel Docker/tarayıcı test altyapısı mevcut. Üretim veya CMS uyumluluğu henüz doğrulanmadı.
+**Durum:** Geliştirme / pre-alpha. Dört taslak skill, statik denetim aracı, başlangıç şablonu ve deneysel Docker/tarayıcı test altyapısı mevcut. Joomla 5.4.12 ve 6.2.2 üzerinde ilk uçtan uca örnek test başarılı; bu sonuç genel CMS uyumluluğu veya üretime hazır olma iddiası değildir.
 
 [English](README.md) · [Manifesto](MANIFESTO.md) · [Mimari](ARCHITECTURE.md) · [Yol haritası](ROADMAP.md) · [Katkı](CONTRIBUTING.md)
 
@@ -18,6 +18,7 @@ JoomCraft, yapay zekâ kodlama ajanlarına sürdürülebilir, güvenli, erişile
 | joomla-design | Özgün tasarım, erişilebilirlik ve responsive düzen |
 | joomla-template | Yerel Joomla şablonları, override ve varlık yönetimi |
 | JoomLint | Statik analiz, kurulum ve tarayıcı denetimleri |
+| joomla-critic (JoomCritic) | Kanıta dayalı bağımsız tasarım değerlendirmesi |
 
 İlk hedef Joomla 5.4 ve 6.x sürümleridir. Kesin sürümler, PHP gereksinimleri ve ajan uyumluluğu testlerle belirlenecektir.
 
@@ -25,6 +26,8 @@ JoomCraft, yapay zekâ kodlama ajanlarına sürdürülebilir, güvenli, erişile
 
 - [JoomLint statik denetim motoru](packages/joomlint/)
 - [JoomLint Browser Engine](packages/joomlint/browser/)
+- [JoomCritic tasarım değerlendirme skill'i](skills/joomla-critic/)
+- [İlk başarılı entegrasyon testi](https://github.com/joomtheme/JoomCraft/actions/runs/47650577885)
 - [JoomLab test ortamı](docker/)
 - [Starter şablon örneği](examples/templates/)
 - [CI testleri](https://github.com/joomtheme/JoomCraft/actions)
