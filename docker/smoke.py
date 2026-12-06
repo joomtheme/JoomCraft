@@ -56,7 +56,7 @@ def starter_stylesheet(html, base):
     return None, len(parser.hrefs)
 
 
-def run(major, browser_out=None, axe_path=None):
+def run(major, browser_out=None, axe_path=None, with_module=False):
     project = "joomlab-" + secrets.token_hex(6)
     result = {"target": IMAGES[major], "database": "mariadb:11.4",
               "outcome": "incomplete", "checks": [], "image_ids": {}}
@@ -81,6 +81,9 @@ def run(major, browser_out=None, axe_path=None):
         try:
             subprocess.run([sys.executable, str(ROOT / "examples/templates/build.py"),
                             "--output", str(Path(directory) / "starter.zip")], check=True, timeout=60)
+            if with_module:
+                subprocess.run([sys.executable, str(ROOT / "examples/extensions/build.py"),
+                                "--output", str(Path(directory) / "notice.zip")], check=True, timeout=60)
             dc("config", "--quiet", check=True, timeout=30)
             started = True
             dc("up", "-d", check=True, timeout=600)
@@ -132,6 +135,35 @@ def run(major, browser_out=None, axe_path=None):
             check("stylesheet referenced", css_url is not None)
             status, css = fetch(css_url)
             check("stylesheet served", status == 200 and "--jc-canvas" in css)
+            if with_module:
+                staged_module = dc("exec", "-T", "--user", "www-data", "joomla", "cp",
+                                   "/fixtures/notice.zip", "/var/www/html/tmp/joomcraft-notice.zip", timeout=30)
+                check("stage notice module in writable Joomla tmp", staged_module.returncode == 0)
+                module_install = dc("exec", "-T", "--user", "www-data", "joomla", "php", "cli/joomla.php",
+                                    "extension:install", "--path=/var/www/html/tmp/joomcraft-notice.zip",
+                                    "--no-interaction", capture_output=True, text=True, timeout=120)
+                result["module_installer_exit_code"] = module_install.returncode
+                if module_install.returncode:
+                    diagnostic = module_install.stdout + "\n" + module_install.stderr
+                    for secret in (env["JOOMLAB_ADMIN_PASSWORD"], env["JOOMLAB_DB_PASSWORD"]):
+                        diagnostic = diagnostic.replace(secret, "[redacted]")
+                    result["module_installer_diagnostic"] = diagnostic[-2000:]
+                check("notice module installation", module_install.returncode == 0)
+                for state, marker in (
+                    ("default", "Welcome to JoomCraft."),
+                    ("custom", "&lt;em&gt;JoomLab dynamic notice&lt;/em&gt; &amp; check"),
+                    ("hide", None),
+                    ("default", "Welcome to JoomCraft."),
+                ):
+                    selected = dc("exec", "-T", "joomla", "php", "/joomlab/module-fixture.php",
+                                  state, timeout=30)
+                    check("notice fixture state " + state, selected.returncode == 0)
+                    status, html = fetch(base + "/")
+                    visible = 'class="mod-joomcraft-notice"' in html
+                    expected = (not visible) if marker is None else (visible and marker in html)
+                    if state == "custom":
+                        expected = expected and "<em>JoomLab dynamic notice</em>" not in html
+                    check("notice rendered state " + state, status == 200 and expected)
             for service in ("joomla", "db"):
                 cid = dc("ps", "-q", service, check=True, capture_output=True, text=True, timeout=30).stdout.strip()
                 result["image_ids"][service] = subprocess.check_output(
@@ -177,12 +209,13 @@ if __name__ == "__main__":
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--browser-out", type=Path)
     parser.add_argument("--axe", type=Path)
+    parser.add_argument("--with-module", action="store_true", help="exercise JoomForge notice fixture")
     args = parser.parse_args()
     if args.browser_out is not None and args.browser_out.exists():
         parser.error("browser output directory must not already exist")
     if args.report.exists():
         parser.error("report path must not already exist")
-    result = run(args.joomla, args.browser_out, args.axe)
+    result = run(args.joomla, args.browser_out, args.axe, args.with_module)
     with args.report.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2)
         stream.write("\n")
