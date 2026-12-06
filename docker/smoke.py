@@ -1,6 +1,7 @@
 """Run one disposable Joomla starter smoke test; no production targets."""
 import argparse
 import json
+from html.parser import HTMLParser
 import os
 from pathlib import Path
 import re
@@ -9,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from urllib.parse import urljoin, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, ProxyHandler
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,6 +28,32 @@ HTTP = build_opener(ProxyHandler({}), NoRedirect())
 def fetch(url):
     with HTTP.open(url, timeout=5) as response:
         return response.status, response.read(2_000_000).decode("utf-8", "replace")
+
+
+class StylesheetLinks(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.hrefs = []
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "link" and "stylesheet" in (attributes.get("rel") or "").lower().split():
+            href = attributes.get("href")
+            if href:
+                self.hrefs.append(href)
+
+
+def starter_stylesheet(html, base):
+    parser = StylesheetLinks()
+    parser.feed(html)
+    origin = urlsplit(base)
+    expected = "/media/templates/site/joomcraft_starter/css/template.css"
+    for href in parser.hrefs:
+        url = urljoin(base + "/", href)
+        parts = urlsplit(url)
+        if (parts.scheme, parts.netloc, parts.path) == (origin.scheme, origin.netloc, expected):
+            return url, len(parser.hrefs)
+    return None, len(parser.hrefs)
 
 
 def run(major, browser_out=None, axe_path=None):
@@ -99,8 +127,10 @@ def run(major, browser_out=None, axe_path=None):
             check("fixture template activation", activated.returncode == 0)
             status, body = fetch(base + "/")
             check("starter is active", status == 200 and 'class="jc-site"' in body and 'id="jc-main"' in body)
-            check("stylesheet referenced", "/media/templates/site/joomcraft_starter/css/template.css" in body)
-            status, css = fetch(base + "/media/templates/site/joomcraft_starter/css/template.css")
+            css_url, link_count = starter_stylesheet(body, base)
+            result["stylesheet_link_count"] = link_count
+            check("stylesheet referenced", css_url is not None)
+            status, css = fetch(css_url)
             check("stylesheet served", status == 200 and "--jc-canvas" in css)
             for service in ("joomla", "db"):
                 cid = dc("ps", "-q", service, check=True, capture_output=True, text=True, timeout=30).stdout.strip()
