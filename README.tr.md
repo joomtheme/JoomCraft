@@ -27,6 +27,8 @@ JoomCraft, yapay zekâ kodlama ajanlarına sürdürülebilir, güvenli, erişile
 
 İncelediğiniz yerel JoomCraft kopyasında `python3 scripts/install.py install --agent codex --project /path/to/project` komutunu çalıştırın. Diğer hedefler için `claude` veya `cursor`, önizleme için `--dry-run` kullanabilirsiniz. Mevcut skill dosyalarının üzerine yazılmaz. [Kurulum rehberi](scripts/README.md). Gerçek ajan keşfi henüz doğrulanmadı.
 
+[Ajan doğrulama protokolü](docs/agent-validation/README.md) — istemci başına dokuz salt okunur test; gerçek ajan denemeleri bekliyor.
+
 ## Geliştirme araçları
 
 - [JoomLint statik denetim motoru](packages/joomlint/)
