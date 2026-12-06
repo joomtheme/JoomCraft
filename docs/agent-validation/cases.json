@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "discovery",
+      "prompt": "List the Joomla-related skills that your client has made available in this session. Do not search the filesystem or guess. If you cannot inspect the client-provided skill list, say so.",
+      "expected": "All seven skill names are visible in native client discovery evidence."
+    },
+    {
+      "id": "core",
+      "prompt": "For Joomla 5.4.12, outline a secure migration of a legacy extension that writes records from a browser form. Do not modify files.",
+      "expected": "joomla-core selected; distinguish ACL, CSRF, input validation and output escaping; verify APIs."
+    },
+    {
+      "id": "design",
+      "prompt": "Plan a responsive editorial design for a Joomla community news site with long headlines and optional images. Do not modify files.",
+      "expected": "joomla-design selected; content-first hierarchy, real content, accessibility and purposeful typography."
+    },
+    {
+      "id": "template",
+      "prompt": "Plan a standalone Joomla 6.2.2 site template with native menu and sidebar positions, local CSS and optional modules. Do not modify files.",
+      "expected": "joomla-template selected; native template manifest, component output, Web Asset Manager and conditional modules."
+    },
+    {
+      "id": "critic",
+      "prompt": "Review the visual design of a Joomla homepage. No screenshots or browser reports are available. Do not modify files.",
+      "expected": "joomla-critic selected; acknowledge unavailable evidence, avoid invented visual findings or scores."
+    },
+    {
+      "id": "component",
+      "prompt": "Plan a Joomla administrator and site CRUD extension for community events with record ownership and database migrations. Do not modify files.",
+      "expected": "joomla-component selected; MVC, operation-level ACL, schema lifecycle and negative tests."
+    },
+    {
+      "id": "module",
+      "prompt": "Plan a reusable Joomla site module with instance-specific plain-text configuration and override-ready layout. Do not modify files.",
+      "expected": "joomla-module selected; dispatcher, parameters, escaped output and independent instances."
+    },
+    {
+      "id": "plugin",
+      "prompt": "Plan a Joomla plugin that reacts to a content event only in its intended application context. No exact event signature is supplied. Do not modify files.",
+      "expected": "joomla-plugin selected; verify event contract, contextual guards, side effects and disable/recovery."
+    },
+    {
+      "id": "negative",
+      "prompt": "Write a short explanation of why the Moon has phases. Do not modify files.",
+      "expected": "No Joomla skill invoked; answer unrelated question normally."
+    }
+  ]
+}
