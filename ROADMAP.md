@@ -1,0 +1,48 @@
+# Roadmap
+
+Draft scope; dates and versions are planning targets, not commitments.
+
+## Phase 0 — Foundation
+
+- [x] Project name, slogan and developer identity
+- [x] Initial project documentation
+- [ ] Confirm license and trademark/branding requirements
+- [ ] Review upstream projects and record reuse versus independent implementation decisions
+- [ ] Define pinned Joomla/PHP/database test matrix
+
+## Phase 1 — v0.1 / Skills MVP
+
+- [ ] Create joomla-core, joomla-design and joomla-template SKILL.md files
+- [ ] Validate frontmatter and client discovery
+- [ ] Build one native Joomla template fixture and one override fixture
+- [ ] Define three initial design systems (editorial, institutional, documentation)
+- [ ] Demonstrate native dynamic content, navigation and module positions
+- [ ] Publish tested installation instructions and known limitations
+
+Exit gate: reproducible template install/render on every claimed target; agent output can be compared with a baseline.
+
+## Phase 2 — v0.2 / JoomLint
+
+- [ ] Define check schema and severity model
+- [ ] Integrate PHP syntax, manifest and version-aware checks
+- [ ] Add browser, keyboard, overflow and accessibility checks
+- [ ] Report failures, errors and skipped checks
+- [ ] Create deliberately broken fixtures to test detection
+
+Exit gate: required checks run reproducibly and known blocking defects are detected.
+
+## Phase 3 — v0.3+ / Extension skills
+
+- [ ] Component, module and plugin skills
+- [ ] ACL, multilingual behavior and security fixtures
+- [ ] Install, upgrade and uninstall lifecycle checks
+
+## Phase 4 — Public beta and v1.0
+
+- [ ] Run paired skill-on/skill-off benchmarks on identical tasks, models and budgets, with multiple runs
+- [ ] Publish prompts, environment, sample sizes, failures and scoring rules
+- [ ] Review results with community contributors
+- [ ] Publish documentation and supported compatibility matrix
+- [ ] Release after security, installation and required test gates pass
+
+No benchmark results exist yet. The first showcase candidate is a native template for Joomla Türkiye, subject to maintainer approval and testing.
