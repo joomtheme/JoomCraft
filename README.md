@@ -6,7 +6,7 @@
 
 An agent-agnostic initiative to teach AI coding agents how to build maintainable, secure, accessible and distinctive Joomla! websites and extensions.
 
-**Status:** Pre-alpha / development. Three draft skills, a static scanner, a starter fixture and experimental Docker/browser tests exist. No production or verified CMS compatibility claim.
+**Status:** Pre-alpha / development. Four draft skills, a static scanner, a starter fixture and experimental Docker/browser tests exist. The first full fixture CI passed on Joomla 5.4.12 and 6.2.2; this is not a broad CMS compatibility or production-readiness claim.
 
 [ Türkçe ](README.tr.md) · [Manifesto](MANIFESTO.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
@@ -22,6 +22,7 @@ AI can generate PHP and HTML. But writing code is not craftsmanship. JoomCraft a
 | joomla-design | Intentional design and accessibility |
 | joomla-template | Native templates, overrides and assets |
 | JoomLint | Static, installation and browser checks |
+| joomla-critic (JoomCritic) | Independent evidence-based design review |
 
 Initial targets: Joomla 5.4 and 6.x, with exact releases and runtime requirements to be pinned and tested. Codex, Claude Code and other Agent Skills-compatible clients are intended targets, not verified integrations.
 
@@ -29,6 +30,8 @@ Initial targets: Joomla 5.4 and 6.x, with exact releases and runtime requirement
 
 - [JoomLint static scanner](packages/joomlint/)
 - [JoomLint Browser Engine](packages/joomlint/browser/)
+- [JoomCritic review skill](skills/joomla-critic/)
+- [First successful integration run](https://github.com/joomtheme/JoomCraft/actions/runs/47650577885)
 - [JoomLab integration environment](docker/)
 - [Starter template fixture](examples/templates/)
 - [CI runs](https://github.com/joomtheme/JoomCraft/actions)
