@@ -17,7 +17,8 @@ Draft scope; dates and versions are planning targets, not commitments.
 - [x] Draft joomla-template SKILL.md and references
 - [x] Implement project-local skill installer with frontmatter subset checks, dry-run, status and safe uninstall
 - [x] Add installer unit tests and CI wiring
-- [ ] Verify installer tests in CI and full Agent Skills specification compliance
+- [x] Verify installer unit tests in CI (run 47652669723)
+- [ ] Verify full Agent Skills specification compliance
 - [ ] Verify skill discovery in actual Codex, Claude Code and Cursor sessions
 - [x] Add native Joomla template fixture source and ZIP builder
 - [x] Execute ZIP builder and PHP syntax checks in first static CI run
@@ -55,10 +56,19 @@ Exit gate: required checks run reproducibly and known blocking defects are detec
 - [x] Draft JoomForge component, module and plugin skills
 - [x] Add notice module source, ZIP builder and fixture-specific static validation
 - [x] Wire module install, configured/default output, escaping and publication checks into JoomLab CI
-- [ ] Verify module fixture static and runtime checks in CI
+- [x] Verify module fixture static and runtime checks on both targets (run 47652283574)
 - [ ] Add component and plugin implementation fixtures
 - [ ] ACL, multilingual behavior and security fixtures
 - [ ] Install, upgrade and uninstall lifecycle checks
+
+## Release engineering — proposed v0.1.0-alpha.1
+
+- [x] Add changelog, security reporting policy and release checklist
+- [x] Implement candidate skills, template and module ZIP packaging with checksums and commit provenance
+- [x] Add CI candidate job after static and Joomla integration gates
+- [ ] Verify reproducibility and extracted installer smoke tests in candidate CI
+- [ ] Complete security, licensing/branding, client verification and maintainer release review
+- [ ] Obtain explicit approval to create a tag and publish the first alpha
 
 ## Phase 4 — Public beta and v1.0
 
