@@ -31,6 +31,7 @@ Initial targets: Joomla 5.4 and 6.x, with exact releases and runtime requirement
 - [JoomLint static scanner](packages/joomlint/)
 - [JoomLint Browser Engine](packages/joomlint/browser/)
 - [JoomCritic review skill](skills/joomla-critic/)
+- [JoomBench benchmark toolkit](benchmarks/) — paired planning and result aggregation; no comparative trials yet
 - [First successful integration run](https://github.com/joomtheme/JoomCraft/actions/runs/47650577885)
 - [JoomLab integration environment](docker/)
 - [Starter template fixture](examples/templates/)
