@@ -33,14 +33,16 @@ Exit gate: reproducible template install/render on every claimed target; agent o
 - [ ] Integrate version-aware API checks
 - [x] Implement browser screenshot, overflow, first-Tab, console/network and axe checks
 - [x] Add positive/negative browser fixtures and JoomLab CI wiring
-- [ ] Verify browser fixture and Joomla audit results in CI
-- [ ] Add full keyboard, zoom, real-content and visual critique checks
+- [x] Verify browser fixtures and Joomla 5.4.12 / 6.2.2 homepage audits (run 47650577885; eight viewports each)
+- [x] Draft JoomCritic review skill, rubric and report contract
+- [ ] Exercise JoomCritic with an independent vision-capable agent and actual screenshots
+- [ ] Add full keyboard, zoom and real-content checks
 - [x] Report static failures, errors and skipped checks in text and JSON
 - [x] Add and locally run 10 temporary fixture tests
 - [x] Add JoomLab Docker Compose and fixture smoke runner
 - [x] Add GitHub Actions static and Joomla 5/6 integration workflows
 - [x] Verify first static CI and packaged starter scan (run 47648893863)
-- [ ] Resolve Joomla bootstrap/extension readiness failures and verify runtime CI
+- [x] Resolve fixture installation/asset failures; first full CI passed ([run 47650577885](https://github.com/joomtheme/JoomCraft/actions/runs/47650577885))
 - [ ] Verify immutable image digests and actual runtime versions
 
 Exit gate: required checks run reproducibly and known blocking defects are detected.
