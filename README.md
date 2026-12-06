@@ -6,7 +6,7 @@
 
 An agent-agnostic initiative to teach AI coding agents how to build maintainable, secure, accessible and distinctive Joomla! websites and extensions.
 
-**Status:** Pre-alpha / planning. No production-ready skills, CLI or verified compatibility yet.
+**Status:** Pre-alpha / development. Three draft skills, a static scanner, a starter fixture and experimental Docker/browser tests exist. No production or verified CMS compatibility claim.
 
 [ Türkçe ](README.tr.md) · [Manifesto](MANIFESTO.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
@@ -25,6 +25,14 @@ AI can generate PHP and HTML. But writing code is not craftsmanship. JoomCraft a
 
 Initial targets: Joomla 5.4 and 6.x, with exact releases and runtime requirements to be pinned and tested. Codex, Claude Code and other Agent Skills-compatible clients are intended targets, not verified integrations.
 
+## Development tools
+
+- [JoomLint static scanner](packages/joomlint/)
+- [JoomLint Browser Engine](packages/joomlint/browser/)
+- [JoomLab integration environment](docker/)
+- [Starter template fixture](examples/templates/)
+- [CI runs](https://github.com/joomtheme/JoomCraft/actions)
+
 ## Principles
 
 Joomla first. Secure by default. Design with intent. Test, don't assume. Stay agent-agnostic.
@@ -41,4 +49,4 @@ Community initiative; not a Joomla core distribution or a claim of official endo
 
 ## Licensing
 
-Open-source release is the goal. The license is pending maintainer selection; no license grant is implied by public repository visibility.
+See the repository [LICENSE](LICENSE) (GNU GPL version 2). Third-party development tools retain their own licenses.
