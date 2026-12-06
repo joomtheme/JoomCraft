@@ -1,1 +1,42 @@
 # JoomCraft
+
+**Build Joomla. Not AI Slop.**
+
+An agent-agnostic initiative to teach AI coding agents how to build maintainable, secure, accessible and distinctive Joomla! websites and extensions.
+
+**Status:** Pre-alpha / planning. No production-ready skills, CLI or verified compatibility yet.
+
+[ Türkçe ](README.tr.md) · [Manifesto](MANIFESTO.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+
+## Why JoomCraft?
+
+AI can generate PHP and HTML. But writing code is not craftsmanship. JoomCraft aims to combine version-aware Joomla guidance, intentional design systems and reproducible quality checks.
+
+## Planned MVP
+
+| Workstream | Purpose |
+| --- | --- |
+| joomla-core | Joomla architecture and API guidance |
+| joomla-design | Intentional design and accessibility |
+| joomla-template | Native templates, overrides and assets |
+| JoomLint | Static, installation and browser checks |
+
+Initial targets: Joomla 5.4 and 6.x, with exact releases and runtime requirements to be pinned and tested. Codex, Claude Code and other Agent Skills-compatible clients are intended targets, not verified integrations.
+
+## Principles
+
+Joomla first. Secure by default. Design with intent. Test, don't assume. Stay agent-agnostic.
+
+## Project developer
+
+**Joomla! Türkiye**  
+Website: https://joomlatr.org  
+Contact: info@joomlatr.org
+
+Born in Türkiye. Built for the world.
+
+Community initiative; not a Joomla core distribution or a claim of official endorsement. Inspired by the design-quality approach of [Hallmark](https://github.com/nutlope/hallmark).
+
+## Licensing
+
+Open-source release is the goal. The license is pending maintainer selection; no license grant is implied by public repository visibility.
