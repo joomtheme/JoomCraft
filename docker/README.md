@@ -1,0 +1,29 @@
+# JoomLab
+
+**Build. Install. Test. Repeat.**
+
+Disposable integration lab for JoomCraft, developed by Joomla! Türkiye. Development-only; no production credentials or deployments.
+
+## Targets
+
+| CMS image | PHP | Database |
+| --- | --- | --- |
+| joomla:5.4.12-php8.3-apache | 8.3 | mariadb:11.4 |
+| joomla:6.2.2-php8.4-apache | 8.4 | mariadb:11.4 |
+
+Joomla tags were listed in the official image documentation on 2026-12-06. Database and image tags can change; successful runs record image IDs. Full immutable digest pinning remains pending. These targets are not yet verified.
+
+## Run
+
+Requires Docker Engine, Compose v2, Python 3.9+, network access to pull images and sufficient disk space. From repository root:
+
+    python3 docker/smoke.py --joomla 5 --report /tmp/joomlab5.json
+    python3 docker/smoke.py --joomla 6 --report /tmp/joomlab6.json
+
+Use new report filenames. Each run generates random fixture credentials and a unique Compose project, builds the starter ZIP, starts a fresh DB/CMS, uses the official image's extension auto-install option, selects the starter style in the fixture database, verifies frontend HTML and stylesheet HTTP response, then removes only its own containers and volumes. Joomla is bound to an ephemeral loopback port; DB is not published. Do not run on a shared or production Docker host. If cleanup fails, inspect the unique project and clean up manually.
+
+The fixture-only PHP helper changes template style rows directly; it is guarded by CLI and fixture configuration checks and is not a production integration API. This smoke test does not validate ACL, multilingual routing, lifecycle, security, responsive layout or WCAG compliance. Browser/Playwright and accessibility checks are separate future work.
+
+Source: https://hub.docker.com/_/joomla
+
+Developer: Joomla! Türkiye — https://joomlatr.org — info@joomlatr.org.
