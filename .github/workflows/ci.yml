@@ -86,3 +86,52 @@ jobs:
             runtime-report.json
             browser-report/
           if-no-files-found: ignore
+  candidate:
+    if: github.event_name != 'pull_request'
+    needs: [static, integration]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and verify reproducible release candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          a="$RUNNER_TEMP/joomcraft-candidate"
+          b="$RUNNER_TEMP/joomcraft-repeat"
+          python3 scripts/release.py --version 0.1.0-alpha.1 --out "$a"
+          python3 scripts/release.py --version 0.1.0-alpha.1 --out "$b"
+          (cd "$a" && sha256sum -c SHA256SUMS)
+          (cd "$b" && sha256sum -c SHA256SUMS)
+          cmp "$a/SHA256SUMS" "$b/SHA256SUMS"
+          for file in "$a"/*; do
+            cmp "$file" "$b/${file##*/}"
+          done
+      - name: Smoke-test extracted skills distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          a="$RUNNER_TEMP/joomcraft-candidate"
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          python3 -m zipfile -e "$a/joomcraft-skills-0.1.0-alpha.1.zip" "$work/package"
+          python3 "$work/package/scripts/install.py" validate
+          for agent in codex claude cursor; do
+            project="$work/$agent"
+            mkdir "$project"
+            python3 "$work/package/scripts/install.py" install --agent "$agent" --project "$project" --dry-run
+            test -z "$(ls -A "$project")"
+            python3 "$work/package/scripts/install.py" install --agent "$agent" --project "$project"
+            test "$(find "$project" -name SKILL.md -type f | wc -l)" -eq 7
+            python3 "$work/package/scripts/install.py" status --agent "$agent" --project "$project"
+            python3 "$work/package/scripts/install.py" uninstall --agent "$agent" --project "$project"
+            test -z "$(find "$project" -type f -print)"
+          done
+      - name: Upload review-only candidate archives
+        uses: actions/upload-artifact@v4
+        with:
+          name: joomcraft-0.1.0-alpha.1-candidate
+          path: ${{ runner.temp }}/joomcraft-candidate/
+          if-no-files-found: error
