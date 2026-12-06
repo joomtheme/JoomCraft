@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import sys
 
-from install import SKILLS, TARGETS, SOURCE, operate, validate_source
+from install import SKILLS, TARGETS, SOURCE, MARKER, operate, validate_source, managed, safe_tree, target_root
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "docs/agent-validation/cases.json"
@@ -29,13 +29,30 @@ def catalog():
     return cases
 
 
+def fingerprint(inventory):
+    return digest(json.dumps(inventory, sort_keys=True, separators=(",", ":")).encode())
+
+
+def installed_fingerprint(project, agent):
+    target = target_root(project, agent)
+    inventory = {}
+    for name in SKILLS:
+        dest = target / name
+        if not managed(dest, name):
+            raise ValueError("Installed skill modified or unmanaged: " + name)
+        entries = safe_tree(dest)
+        entries.pop(MARKER)
+        inventory[name] = entries
+    return fingerprint(inventory)
+
+
 def prepare(out, agent):
     out = out.absolute()
     if out.resolve().is_relative_to(ROOT) or out.exists() or out.is_symlink():
         raise ValueError("Use a new directory outside JoomCraft")
     cases = catalog()
     inventory = {name: validate_source(SOURCE / name, name) for name in SKILLS}
-    fingerprint = digest(json.dumps(inventory, sort_keys=True, separators=(",", ":")).encode())
+    skill_hash = fingerprint(inventory)
     out.mkdir(parents=True, exist_ok=False)
     project = out / "project"
     project.mkdir()
@@ -45,7 +62,7 @@ def prepare(out, agent):
     for case in cases:
         (prompts / (case["id"] + ".txt")).write_text(case["prompt"] + "\n", encoding="utf-8")
     (out / "evidence").mkdir()
-    plan = {"schema_version": 1, "agent": agent, "skills_sha256": fingerprint,
+    plan = {"schema_version": 1, "agent": agent, "skills_sha256": skill_hash,
             "catalog_sha256": digest(CATALOG.read_bytes()), "case_ids": [c["id"] for c in cases]}
     (out / "plan.json").write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
     report = dict(plan, client_version=None, model=None, platform=None, reviewer=None,
@@ -111,7 +128,10 @@ def main():
             print(json.dumps(prepare(args.out, args.agent), indent=2))
             return 0
         root = args.workspace
-        result = assess(read(root / "plan.json"), read(root / "report.json"), root / "evidence")
+        plan = read(root / "plan.json")
+        if installed_fingerprint(root / "project", plan["agent"]) != plan["skills_sha256"]:
+            raise ValueError("Installed skill inventory differs from plan")
+        result = assess(plan, read(root / "report.json"), root / "evidence")
         print(json.dumps(result, indent=2))
         return {"pass": 0, "fail": 1, "incomplete": 2}[result["outcome"]]
     except (OSError, ValueError, KeyError, TypeError) as exc:
