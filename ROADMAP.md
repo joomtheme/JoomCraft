@@ -12,10 +12,13 @@ Draft scope; dates and versions are planning targets, not commitments.
 
 ## Phase 1 — v0.1 / Skills MVP
 
-- [ ] Create joomla-core, joomla-design and joomla-template SKILL.md files
+- [x] Draft joomla-core SKILL.md and references
+- [x] Draft joomla-design SKILL.md and references
+- [ ] Create joomla-template SKILL.md
 - [ ] Validate frontmatter and client discovery
 - [ ] Build one native Joomla template fixture and one override fixture
-- [ ] Define three initial design systems (editorial, institutional, documentation)
+- [x] Draft three initial design systems (editorial, institutional, documentation)
+- [ ] Validate design systems in native Joomla template fixtures
 - [ ] Demonstrate native dynamic content, navigation and module positions
 - [ ] Publish tested installation instructions and known limitations
 
