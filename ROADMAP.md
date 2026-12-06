@@ -19,6 +19,9 @@ Draft scope; dates and versions are planning targets, not commitments.
 - [x] Add installer unit tests and CI wiring
 - [x] Verify installer unit tests in CI (run 47652669723)
 - [ ] Verify full Agent Skills specification compliance
+- [x] Implement agent validation workspaces, nine-case catalog and observer evidence checker
+- [x] Add synthetic validation tests and wire them into CI
+- [ ] Verify validation protocol tests in CI
 - [ ] Verify skill discovery in actual Codex, Claude Code and Cursor sessions
 - [x] Add native Joomla template fixture source and ZIP builder
 - [x] Execute ZIP builder and PHP syntax checks in first static CI run
@@ -66,7 +69,7 @@ Exit gate: required checks run reproducibly and known blocking defects are detec
 - [x] Add changelog, security reporting policy and release checklist
 - [x] Implement candidate skills, template and module ZIP packaging with checksums and commit provenance
 - [x] Add CI candidate job after static and Joomla integration gates
-- [ ] Verify reproducibility and extracted installer smoke tests in candidate CI
+- [x] Verify reproducibility and extracted installer smoke tests in candidate CI (run 47653081025)
 - [ ] Complete security, licensing/branding, client verification and maintainer release review
 - [ ] Obtain explicit approval to create a tag and publish the first alpha
 
