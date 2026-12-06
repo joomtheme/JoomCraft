@@ -11,7 +11,7 @@ import sys
 
 VERSION = 1
 ARMS = ("baseline", "joomcraft")
-GATES = ("static", "runtime", "browser", "acceptance", "security_review")
+GATES = ("static", "runtime", "browser", "acceptance", "security_review", "budget")
 STATES = ("pass", "fail", "incomplete")
 IDENTITY = ("model", "harness_revision", "environment_sha256", "skills_revision",
             "fixture_sha256", "evaluator_revision")
@@ -90,20 +90,22 @@ def summarize(plan, results):
         for gate in gates.values():
             if gate["status"] not in STATES or not isinstance(gate.get("evidence"), str) or not gate["evidence"].strip():
                 raise ValueError("gate requires status and evidence")
-        for metric in ("seconds", "tokens"):
+        for metric in ("seconds", "tokens", "tool_calls"):
             v = row.get(metric)
-            if v is not None and (type(v) not in (int, float) or not math.isfinite(v) or v < 0 or (metric == "tokens" and type(v) is not int)):
+            if v is not None and (type(v) not in (int, float) or not math.isfinite(v) or v < 0 or (metric in ("tokens", "tool_calls") and type(v) is not int)):
                 raise ValueError("invalid metric: " + metric)
         states = {g["status"] for g in gates.values()}
         status = "fail" if "fail" in states else "incomplete" if "incomplete" in states else "pass"
         budget = plan["config"]["budget"]
-        if ((row.get("seconds") is not None and row["seconds"] > budget["max_seconds"])
-                or (row.get("tokens") is not None and row["tokens"] > budget["max_tokens"])):
-            raise ValueError("reported run exceeds planned budget; record gate failure and protocol deviation separately")
+        for metric in ("seconds", "tokens", "tool_calls"):
+            if row.get(metric) is not None and row[metric] > budget["max_" + metric]:
+                status = "fail"
+        if any(row.get(metric) is None for metric in ("seconds", "tokens", "tool_calls")) and status == "pass":
+            status = "incomplete"
         runs[key] = (status, row)
     counts = {a: {s: 0 for s in ("pass", "fail", "incomplete", "missing")} for a in ARMS}
     comparison = {k: 0 for k in ("both_pass", "baseline_only_pass", "joomcraft_only_pass", "neither_pass", "unresolved")}
-    deltas = {"seconds": [], "tokens": []}
+    deltas = {"seconds": [], "tokens": [], "tool_calls": []}
     by_task = {}
     for pair in pairs:
         a, b = [runs.get((pair["id"], arm), ("missing", {})) for arm in ARMS]
