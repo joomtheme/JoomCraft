@@ -17,7 +17,7 @@ Draft scope; dates and versions are planning targets, not commitments.
 - [x] Draft joomla-template SKILL.md and references
 - [ ] Validate frontmatter and client discovery
 - [x] Add native Joomla template fixture source and ZIP builder
-- [ ] Execute ZIP builder and PHP syntax checks
+- [x] Execute ZIP builder and PHP syntax checks in first static CI run
 - [ ] Add one override fixture
 - [x] Draft three initial design systems (editorial, institutional, documentation)
 - [ ] Validate design systems in native Joomla template fixtures
@@ -31,12 +31,16 @@ Exit gate: reproducible template install/render on every claimed target; agent o
 - [x] Define initial static check report schema and severity model
 - [x] Implement static template manifest, path, asset JSON and PHP syntax checks
 - [ ] Integrate version-aware API checks
-- [ ] Add browser, keyboard, overflow and accessibility checks
+- [x] Implement browser screenshot, overflow, first-Tab, console/network and axe checks
+- [x] Add positive/negative browser fixtures and JoomLab CI wiring
+- [ ] Verify browser fixture and Joomla audit results in CI
+- [ ] Add full keyboard, zoom, real-content and visual critique checks
 - [x] Report static failures, errors and skipped checks in text and JSON
 - [x] Add and locally run 10 temporary fixture tests
 - [x] Add JoomLab Docker Compose and fixture smoke runner
 - [x] Add GitHub Actions static and Joomla 5/6 integration workflows
-- [ ] Verify successful CI and packaged starter integration
+- [x] Verify first static CI and packaged starter scan (run 47648893863)
+- [ ] Resolve Joomla bootstrap/extension readiness failures and verify runtime CI
 - [ ] Verify immutable image digests and actual runtime versions
 
 Exit gate: required checks run reproducibly and known blocking defects are detected.
