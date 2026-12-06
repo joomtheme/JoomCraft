@@ -34,7 +34,10 @@ Exit gate: reproducible template install/render on every claimed target; agent o
 - [ ] Add browser, keyboard, overflow and accessibility checks
 - [x] Report static failures, errors and skipped checks in text and JSON
 - [x] Add and locally run 10 temporary fixture tests
-- [ ] Verify packaged starter integration and CI
+- [x] Add JoomLab Docker Compose and fixture smoke runner
+- [x] Add GitHub Actions static and Joomla 5/6 integration workflows
+- [ ] Verify successful CI and packaged starter integration
+- [ ] Verify immutable image digests and actual runtime versions
 
 Exit gate: required checks run reproducibly and known blocking defects are detected.
 
