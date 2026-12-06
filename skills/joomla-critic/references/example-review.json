@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "reviewer": "unknown",
+  "independent_review": null,
+  "scope": {
+    "route": "synthetic example",
+    "revision": null,
+    "locale": "en",
+    "widths": []
+  },
+  "automated_outcome": "not-assessed",
+  "evidence": [],
+  "missing_evidence": [
+    "No screenshots or runtime reports supplied. This is a format example."
+  ],
+  "dimensions": [
+    {
+      "id": "CR-01",
+      "status": "not-assessed",
+      "rationale": "No visual evidence provided."
+    },
+    {
+      "id": "CR-02",
+      "status": "not-assessed",
+      "rationale": "No visual evidence provided."
+    },
+    {
+      "id": "CR-03",
+      "status": "not-assessed",
+      "rationale": "No visual evidence provided."
+    },
+    {
+      "id": "CR-04",
+      "status": "not-assessed",
+      "rationale": "No visual evidence provided."
+    },
+    {
+      "id": "CR-05",
+      "status": "not-assessed",
+      "rationale": "No visual evidence provided."
+    },
+    {
+      "id": "CR-06",
+      "status": "not-assessed",
+      "rationale": "No visual evidence provided."
+    },
+    {
+      "id": "CR-07",
+      "status": "not-assessed",
+      "rationale": "No visual evidence provided."
+    },
+    {
+      "id": "CR-08",
+      "status": "not-assessed",
+      "rationale": "No visual evidence provided."
+    },
+    {
+      "id": "CR-09",
+      "status": "not-assessed",
+      "rationale": "No visual evidence provided."
+    }
+  ],
+  "findings": [],
+  "strengths": [],
+  "next_checks": [
+    "Capture screenshots for the declared route and attach matching browser report."
+  ],
+  "disposition": "incomplete"
+}
