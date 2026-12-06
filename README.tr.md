@@ -32,12 +32,16 @@ JoomCraft, yapay zekâ kodlama ajanlarına sürdürülebilir, güvenli, erişile
 - [JoomLint statik denetim motoru](packages/joomlint/)
 - [JoomLint Browser Engine](packages/joomlint/browser/)
 - [JoomCritic tasarım değerlendirme skill'i](skills/joomla-critic/)
-- [JoomForge eklenti skill'leri ve duyuru modülü](examples/extensions/) — taslak; modül runtime doğrulaması bekliyor
+- [JoomForge eklenti skill'leri ve duyuru modülü](examples/extensions/) — taslak; modül örneği iki hedefte de entegrasyon testini geçti ([CI](https://github.com/joomtheme/JoomCraft/actions/runs/47652283574))
 - [JoomBench karşılaştırma araçları](benchmarks/) — eşleştirilmiş planlama ve sonuç hesaplama; henüz karşılaştırmalı deneme yok
 - [İlk başarılı entegrasyon testi](https://github.com/joomtheme/JoomCraft/actions/runs/47650577885)
 - [JoomLab test ortamı](docker/)
 - [Starter şablon örneği](examples/templates/)
 - [CI testleri](https://github.com/joomtheme/JoomCraft/actions)
+
+## Sürüm hazırlıkları
+
+Önerilen ilk sürüm: v0.1.0-alpha.1 (henüz yayımlanmadı). [Değişiklik günlüğü](CHANGELOG.md) · [Güvenlik politikası](SECURITY.md) · [Aday paketleme ve yayın kontrol listesi](docs/release/README.md). CI aday ZIP dosyaları yayınlanmış sürüm değildir; yeşil CI tek başına yayın onayı anlamına gelmez.
 
 ## Proje geliştiricisi
 
