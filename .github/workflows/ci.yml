@@ -1,0 +1,63 @@
+name: JoomCraft CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Runtime tools
+        run: |
+          python3 --version
+          php --version
+      - name: JoomLint unit tests
+        run: python3 -m unittest discover -s packages/joomlint -v
+      - name: Build and scan starter archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          python3 examples/templates/build.py --output "$work/starter.zip"
+          python3 -m zipfile -e "$work/starter.zip" "$work/template"
+          python3 packages/joomlint/joomlint.py scan "$work/template" --format json > static-report.json
+          cat static-report.json
+      - name: Publish static report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joomlint-static
+          path: static-report.json
+          if-no-files-found: ignore
+  integration:
+    if: github.event_name != 'pull_request'
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        joomla: ['5', '6']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Docker availability
+        run: docker compose version
+      - name: Build, install and HTTP smoke test
+        run: python3 docker/smoke.py --joomla ${{ matrix.joomla }} --report runtime-report.json
+      - name: Publish runtime report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joomlab-joomla-${{ matrix.joomla }}
+          path: runtime-report.json
+          if-no-files-found: ignore
