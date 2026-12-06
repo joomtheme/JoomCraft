@@ -31,6 +31,8 @@ Initial targets: Joomla 5.4 and 6.x, with exact releases and runtime requirement
 
 From a reviewed local checkout, run `python3 scripts/install.py install --agent codex --project /path/to/project`. Use `claude` or `cursor` for other target folders, and `--dry-run` to preview. The installer does not overwrite existing skills. [Installation guide](scripts/README.md). Actual agent discovery remains unverified.
 
+[Agent validation protocol](docs/agent-validation/README.md) — nine read-only probes per client; actual client trials pending.
+
 ## Development tools
 
 - [JoomLint static scanner](packages/joomlint/)
