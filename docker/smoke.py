@@ -28,7 +28,7 @@ def fetch(url):
         return response.status, response.read(2_000_000).decode("utf-8", "replace")
 
 
-def run(major):
+def run(major, browser_out=None, axe_path=None):
     project = "joomlab-" + secrets.token_hex(6)
     result = {"target": IMAGES[major], "database": "mariadb:11.4",
               "outcome": "incomplete", "checks": [], "image_ids": {}}
@@ -84,6 +84,17 @@ def run(major):
                 cid = dc("ps", "-q", service, check=True, capture_output=True, text=True, timeout=30).stdout.strip()
                 result["image_ids"][service] = subprocess.check_output(
                     ["docker", "inspect", "--format", "{{.Image}}", cid], text=True, timeout=30).strip()
+            if browser_out is not None:
+                command = [sys.executable, str(ROOT / "packages/joomlint/browser/audit.py"),
+                           base + "/", "--out", str(browser_out.resolve())]
+                if axe_path is not None:
+                    command += ["--axe", str(axe_path.resolve())]
+                browser_run = subprocess.run(command, check=False, timeout=480)
+                browser_status = {0: "pass", 1: "fail", 2: "incomplete"}.get(browser_run.returncode, "incomplete")
+                result["browser_outcome"] = browser_status
+                if browser_status == "incomplete":
+                    raise RuntimeError("Browser audit incomplete")
+                check("browser audit", browser_status == "pass")
             result["outcome"] = "pass"
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
             result["outcome"] = "fail" if any(c["status"] == "fail" for c in result["checks"]) else "incomplete"
@@ -103,10 +114,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--joomla", choices=IMAGES, required=True)
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--browser-out", type=Path)
+    parser.add_argument("--axe", type=Path)
     args = parser.parse_args()
+    if args.browser_out is not None and args.browser_out.exists():
+        parser.error("browser output directory must not already exist")
     if args.report.exists():
         parser.error("report path must not already exist")
-    result = run(args.joomla)
+    result = run(args.joomla, args.browser_out, args.axe)
     with args.report.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2)
         stream.write("\n")
