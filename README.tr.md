@@ -23,6 +23,10 @@ JoomCraft, yapay zekâ kodlama ajanlarına sürdürülebilir, güvenli, erişile
 
 İlk hedef Joomla 5.4 ve 6.x sürümleridir. Kesin sürümler, PHP gereksinimleri ve ajan uyumluluğu testlerle belirlenecektir.
 
+## Skill kurulumu (geliştirme önizlemesi)
+
+İncelediğiniz yerel JoomCraft kopyasında `python3 scripts/install.py install --agent codex --project /path/to/project` komutunu çalıştırın. Diğer hedefler için `claude` veya `cursor`, önizleme için `--dry-run` kullanabilirsiniz. Mevcut skill dosyalarının üzerine yazılmaz. [Kurulum rehberi](scripts/README.md). Gerçek ajan keşfi henüz doğrulanmadı.
+
 ## Geliştirme araçları
 
 - [JoomLint statik denetim motoru](packages/joomlint/)
