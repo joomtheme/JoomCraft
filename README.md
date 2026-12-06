@@ -36,12 +36,16 @@ From a reviewed local checkout, run `python3 scripts/install.py install --agent 
 - [JoomLint static scanner](packages/joomlint/)
 - [JoomLint Browser Engine](packages/joomlint/browser/)
 - [JoomCritic review skill](skills/joomla-critic/)
-- [JoomForge extension skills and notice fixture](examples/extensions/) — draft; module runtime validation pending
+- [JoomForge extension skills and notice fixture](examples/extensions/) — draft; module fixture passed both target integrations ([CI](https://github.com/joomtheme/JoomCraft/actions/runs/47652283574))
 - [JoomBench benchmark toolkit](benchmarks/) — paired planning and result aggregation; no comparative trials yet
 - [First successful integration run](https://github.com/joomtheme/JoomCraft/actions/runs/47650577885)
 - [JoomLab integration environment](docker/)
 - [Starter template fixture](examples/templates/)
 - [CI runs](https://github.com/joomtheme/JoomCraft/actions)
+
+## Release engineering
+
+Proposed first release: v0.1.0-alpha.1 (unreleased). [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md) · [Candidate build and publication checklist](docs/release/README.md). Candidate ZIPs are CI artifacts, not published releases. No release approval is implied by passing CI.
 
 ## Principles
 
