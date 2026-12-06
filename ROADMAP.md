@@ -15,7 +15,10 @@ Draft scope; dates and versions are planning targets, not commitments.
 - [x] Draft joomla-core SKILL.md and references
 - [x] Draft joomla-design SKILL.md and references
 - [x] Draft joomla-template SKILL.md and references
-- [ ] Validate frontmatter and client discovery
+- [x] Implement project-local skill installer with frontmatter subset checks, dry-run, status and safe uninstall
+- [x] Add installer unit tests and CI wiring
+- [ ] Verify installer tests in CI and full Agent Skills specification compliance
+- [ ] Verify skill discovery in actual Codex, Claude Code and Cursor sessions
 - [x] Add native Joomla template fixture source and ZIP builder
 - [x] Execute ZIP builder and PHP syntax checks in first static CI run
 - [ ] Add one override fixture
