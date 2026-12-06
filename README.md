@@ -27,6 +27,10 @@ AI can generate PHP and HTML. But writing code is not craftsmanship. JoomCraft a
 
 Initial targets: Joomla 5.4 and 6.x, with exact releases and runtime requirements to be pinned and tested. Codex, Claude Code and other Agent Skills-compatible clients are intended targets, not verified integrations.
 
+## Install skills (development preview)
+
+From a reviewed local checkout, run `python3 scripts/install.py install --agent codex --project /path/to/project`. Use `claude` or `cursor` for other target folders, and `--dry-run` to preview. The installer does not overwrite existing skills. [Installation guide](scripts/README.md). Actual agent discovery remains unverified.
+
 ## Development tools
 
 - [JoomLint static scanner](packages/joomlint/)
