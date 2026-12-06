@@ -28,11 +28,13 @@ Exit gate: reproducible template install/render on every claimed target; agent o
 
 ## Phase 2 — v0.2 / JoomLint
 
-- [ ] Define check schema and severity model
-- [ ] Integrate PHP syntax, manifest and version-aware checks
+- [x] Define initial static check report schema and severity model
+- [x] Implement static template manifest, path, asset JSON and PHP syntax checks
+- [ ] Integrate version-aware API checks
 - [ ] Add browser, keyboard, overflow and accessibility checks
-- [ ] Report failures, errors and skipped checks
-- [ ] Create deliberately broken fixtures to test detection
+- [x] Report static failures, errors and skipped checks in text and JSON
+- [x] Add and locally run 10 temporary fixture tests
+- [ ] Verify packaged starter integration and CI
 
 Exit gate: required checks run reproducibly and known blocking defects are detected.
 
