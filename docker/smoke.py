@@ -79,8 +79,14 @@ def run(major, browser_out=None, axe_path=None):
                             result["readiness"]["http_status"] = exc.code
                 time.sleep(5)
             check("CMS bootstrap and HTTP readiness", ready)
+            # InstallerHelper unpacks beside the archive. Preserve the read-only
+            # fixture mount and stage a disposable copy in Joomla's writable tmp.
+            staged = dc("exec", "-T", "--user", "www-data", "joomla", "cp",
+                        "/fixtures/starter.zip", "/var/www/html/tmp/joomcraft-starter.zip",
+                        timeout=30)
+            check("stage starter in writable Joomla tmp", staged.returncode == 0)
             installed = dc("exec", "-T", "--user", "www-data", "joomla", "php", "cli/joomla.php",
-                           "extension:install", "--path=/fixtures/starter.zip", "--no-interaction",
+                           "extension:install", "--path=/var/www/html/tmp/joomcraft-starter.zip", "--no-interaction",
                            capture_output=True, text=True, timeout=120)
             result["installer_exit_code"] = installed.returncode
             if installed.returncode != 0:
