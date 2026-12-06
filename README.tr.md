@@ -27,6 +27,7 @@ JoomCraft, yapay zekâ kodlama ajanlarına sürdürülebilir, güvenli, erişile
 - [JoomLint statik denetim motoru](packages/joomlint/)
 - [JoomLint Browser Engine](packages/joomlint/browser/)
 - [JoomCritic tasarım değerlendirme skill'i](skills/joomla-critic/)
+- [JoomBench karşılaştırma araçları](benchmarks/) — eşleştirilmiş planlama ve sonuç hesaplama; henüz karşılaştırmalı deneme yok
 - [İlk başarılı entegrasyon testi](https://github.com/joomtheme/JoomCraft/actions/runs/47650577885)
 - [JoomLab test ortamı](docker/)
 - [Starter şablon örneği](examples/templates/)
