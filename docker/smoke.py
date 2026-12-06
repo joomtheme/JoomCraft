@@ -33,6 +33,8 @@ def run(major):
     result = {"target": IMAGES[major], "database": "mariadb:11.4",
               "outcome": "incomplete", "checks": [], "image_ids": {}}
     with tempfile.TemporaryDirectory(prefix="joomlab-") as directory:
+        # The package is public; allow the container service account to read it.
+        Path(directory).chmod(0o755)
         env = dict(os.environ, JOOMLAB_IMAGE=IMAGES[major],
                    JOOMLAB_DB_PASSWORD=secrets.token_hex(24),
                    JOOMLAB_ADMIN_PASSWORD="Lab!" + secrets.token_hex(24),
