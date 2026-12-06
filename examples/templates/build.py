@@ -37,7 +37,7 @@ def validate():
     if positions != {n.text for n in manifest.findall("./positions/position")}:
         raise ValueError("Module position mismatch")
     assets = json.loads((SOURCE / "joomla.asset.json").read_text(encoding="utf-8"))["assets"]
-    if len(assets) != 1 or (assets[0]["name"], assets[0]["type"], assets[0]["uri"]) != ("template.joomcraft-starter", "style", "template.css"):
+    if len(assets) != 1 or (assets[0]["name"], assets[0]["type"], assets[0]["uri"]) != ("template.joomcraft-starter", "style", "media/templates/site/joomcraft_starter/css/template.css"):
         raise ValueError("Unexpected asset registration")
     if "useStyle('template.joomcraft-starter')" not in php:
         raise ValueError("Missing stylesheet activation")
