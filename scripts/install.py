@@ -21,8 +21,7 @@ def safe_tree(root):
     for p in sorted(root.rglob("*")):
         if p.is_symlink() or not (p.is_dir() or p.is_file()):
             raise ValueError(f"Unsupported entry: {p}")
-        if p.is_file():
-            files[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
+        files[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
     return files
 
 
@@ -83,7 +82,7 @@ def operate(command, project, agent, names, dry_run=False, source=SOURCE):
         if command == "install":
             inventory = validate_source(source / name, name)
             if exists:
-                if managed(dest, name) and safe_tree(dest) == dict(inventory, **{MARKER: hashlib.sha256((dest / MARKER).read_bytes()).hexdigest()}):
+                if managed(dest, name) and {k: v for k, v in safe_tree(dest).items() if k != MARKER} == inventory:
                     actions.append(("unchanged", name, inventory))
                     continue
                 raise ValueError(f"Conflict: {dest}; no overwrite performed")
@@ -109,8 +108,11 @@ def operate(command, project, agent, names, dry_run=False, source=SOURCE):
                 dest = target / name
                 dest.mkdir(exist_ok=False)
                 created.append(dest)
-                for rel in inventory:
+                for rel, checksum in inventory.items():
                     dst = dest / rel
+                    if checksum is None:
+                        dst.mkdir(parents=True, exist_ok=True)
+                        continue
                     dst.parent.mkdir(parents=True, exist_ok=True)
                     with dst.open("xb") as stream:
                         stream.write((source / name / rel).read_bytes())
@@ -145,7 +147,7 @@ def main(argv=None):
     try:
         if args.command == "validate":
             for name in names:
-                print(f"validated {name}: {len(validate_source(SOURCE / name, name))} files")
+                print(f"validated {name}: {len(validate_source(SOURCE / name, name))} entries")
         else:
             if args.agent is None or args.project is None:
                 parser.error("--agent and --project are required")
