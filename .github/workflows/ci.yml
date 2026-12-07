@@ -53,6 +53,21 @@ jobs:
           name: joomlint-static
           path: static-report.json
           if-no-files-found: ignore
+  windows-installer:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Python runtime
+        run: python --version
+      - name: Validate skills
+        run: python scripts/install.py validate
+      - name: Installer tests including real Windows junctions
+        run: python -m unittest discover -s scripts -p 'test_install.py' -v
+      - name: Agent evidence tests including real Windows junctions
+        run: python -m unittest discover -s scripts -p 'test_agent_validation.py' -v
   integration:
     if: github.event_name != 'pull_request'
     needs: static
@@ -90,7 +105,7 @@ jobs:
           if-no-files-found: ignore
   candidate:
     if: github.event_name != 'pull_request'
-    needs: [static, integration]
+    needs: [static, windows-installer, integration]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
