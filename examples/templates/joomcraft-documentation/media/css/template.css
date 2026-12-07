@@ -66,3 +66,25 @@ body.jc-site { margin: 0; background: var(--jc-canvas); color: var(--jc-text); f
 .jc-content pre { background:#edf2f8; border:1px solid var(--jc-border); border-radius:.375rem; white-space:pre-wrap; overflow-wrap:anywhere; }
 .blog-featured .blog-item { border-block-end:1px solid var(--jc-border); padding-block-end:1.5rem; }
 @media(min-width:64rem){ .jc-content.jc-content--docnav {grid-template-columns:minmax(13rem,18rem) minmax(0,1fr);} .jc-content.jc-content--docnav.jc-content--sidebar{grid-template-columns:minmax(12rem,16rem) minmax(0,1fr) minmax(11rem,15rem);} }
+
+/* Give standalone controls a comfortable hit area, including narrow layouts.
+   Leave inline prose links and the keyboard-only skip-link behavior intact. */
+.jc-site .jc-brand,
+.jc-site .jc-nav .mod-menu a,
+.jc-site .readmore a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    max-inline-size: 100%;
+    padding-block: .35rem;
+}
+.jc-site .jc-nav .mod-menu { row-gap: .5rem; }
+.jc-site .item-title a {
+    display: inline-block;
+    min-block-size: 24px;
+    min-inline-size: 24px;
+    max-inline-size: 100%;
+}
+
+.jc-site .jc-docnav .mod-menu a { display:flex; padding-inline:.6rem; }

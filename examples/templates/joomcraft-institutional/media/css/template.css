@@ -65,3 +65,25 @@ body.jc-site { line-height:1.6; }
 .blog-featured .blog-items:not(.items-leading) { display:grid; gap:1rem; margin-block:1.5rem; }
 .blog-featured .blog-items:not(.items-leading) .blog-item { background:var(--jc-surface); padding:1.5rem; border:1px solid var(--jc-border); border-block-start:4px solid var(--jc-accent); border-radius:.375rem; }
 @media(min-width:48rem){ .blog-featured .blog-items:not(.items-leading){grid-template-columns:repeat(2,minmax(0,1fr));} }
+
+/* Give standalone controls a comfortable hit area, including narrow layouts.
+   Leave inline prose links and the keyboard-only skip-link behavior intact. */
+.jc-site .jc-brand,
+.jc-site .jc-nav .mod-menu a,
+.jc-site .readmore a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    max-inline-size: 100%;
+    padding-block: .35rem;
+}
+.jc-site .jc-nav .mod-menu { row-gap: .5rem; }
+.jc-site .item-title a {
+    display: inline-block;
+    min-block-size: 24px;
+    min-inline-size: 24px;
+    max-inline-size: 100%;
+}
+
+.jc-site .jc-nav .mod-menu a { padding-inline:.2rem; }

@@ -100,10 +100,38 @@ def audit(url, out, axe_path, executable=None):
                             axe.run({runOnly: {type: 'tag', values: tags}}),
                             new Promise((_, reject) => setTimeout(() => reject(new Error('axe timeout')), 15000))
                         ])""", TAGS)
+                        # Classify offending public fixture elements without logging
+                        # arbitrary DOM text, hrefs, IDs, selectors or raw markup.
+                        target_kinds = page.evaluate("""violations => {
+                            const known = [
+                                ['.jc-brand', 'site-brand'],
+                                ['.jc-skip', 'skip-link'],
+                                ['.jc-nav a', 'navigation-link'],
+                                ['.item-title a', 'article-title-link'],
+                                ['.readmore a', 'read-more-link'],
+                                ['.pagination a', 'pagination-link']
+                            ];
+                            return violations.map(v => ({
+                                id: v.id,
+                                kinds: v.nodes.map(n => {
+                                    try {
+                                        const el = n.target.length === 1 &&
+                                            typeof n.target[0] === 'string' &&
+                                            document.querySelector(n.target[0]);
+                                        if (!el) return 'other';
+                                        const match = known.find(([selector]) => el.matches(selector));
+                                        return match ? match[1] :
+                                            (['A','BUTTON','INPUT','SELECT','TEXTAREA'].includes(el.tagName)
+                                                ? el.tagName.toLowerCase() : 'other');
+                                    } catch (_) { return 'other'; }
+                                })
+                            }));
+                        }""", axe["violations"])
                         add("BR-005", "fail" if axe["violations"] else "pass",
                             axe_version=axe["testEngine"]["version"],
                             violations=[{"id": v["id"], "impact": v["impact"], "nodes": len(v["nodes"])} for v in axe["violations"]],
-                            incomplete_rules=[v["id"] for v in axe["incomplete"]])
+                            incomplete_rules=[v["id"] for v in axe["incomplete"]],
+                            target_kinds=target_kinds)
                 except Exception as exc:
                     add("BR-ERROR", "error", error_type=type(exc).__name__)
                 finally:
