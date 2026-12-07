@@ -85,7 +85,7 @@ def page(lang, slug, title, content):
 <a href="docs.html">{docs}</a><a href="evidence.html">{evidence}</a><a href="{REPO}">GitHub</a>
 <a href="{other}" lang="{'en' if tr else 'tr'}" hreflang="{'en' if tr else 'tr'}">{alt}</a></nav></header>
 <main id="main" tabindex="-1" class="shell"><p class="eyebrow">{preview}</p>{content}</main>
-<footer class="shell footer"><p>Born in Türkiye. Built for the world.</p><p><a href="https://joomlatr.org">Joomla! Türkiye</a> · <a href="{SOURCE}/LICENSE">GPL v2</a> · {'Resmî onay iddiası yoktur.' if tr else 'No official endorsement is implied.'}</p></footer>
+<footer class="shell footer"><p>Born in Türkiye. Built for the world.</p><p><a href="https://joomlatr.org">Joomla! Türkiye</a> · <a href="{prefix}LICENSE">GPL v2</a> · {'Resmî onay iddiası yoktur.' if tr else 'No official endorsement is implied.'}</p></footer>
 </body></html>"""
 
 def build(evidence, output):
@@ -100,6 +100,7 @@ def build(evidence, output):
     output.mkdir(parents=True)
     (output / "tr").mkdir()
     shutil.copyfile(ROOT / "style.css", output / "style.css")
+    shutil.copyfile(ROOT.parent / "LICENSE", output / "LICENSE")
     for variant in DESIGNS:
         target = output / "images" / variant
         target.mkdir(parents=True)

@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'showcase/**'
+      - 'packages/joomlint/browser/**'
+      - 'LICENSE'
       - '.github/workflows/showcase-gallery.yml'
 permissions:
   contents: read
@@ -12,7 +14,7 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -39,7 +41,7 @@ jobs:
           "$RUNNER_TEMP/gallery-venv/bin/python" -m pip install -r packages/joomlint/browser/requirements.txt
           "$RUNNER_TEMP/gallery-venv/bin/python" -m playwright install --with-deps chromium
           npm install --prefix packages/joomlint/browser --ignore-scripts --no-audit --no-fund
-      - name: Audit both language homepages on loopback
+      - name: Audit all sixteen pages on loopback
         run: |
           set -euo pipefail
           python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/gallery" > "$RUNNER_TEMP/gallery-http.log" 2>&1 &
@@ -49,8 +51,15 @@ jobs:
             if curl -fs http://127.0.0.1:8765/ >/dev/null; then break; fi
             sleep 1
           done
-          python3 packages/joomlint/browser/audit.py http://127.0.0.1:8765/ --out "$RUNNER_TEMP/gallery-audit-en" --axe packages/joomlint/browser/node_modules/axe-core/axe.min.js
-          python3 packages/joomlint/browser/audit.py http://127.0.0.1:8765/tr/ --out "$RUNNER_TEMP/gallery-audit-tr" --axe packages/joomlint/browser/node_modules/axe-core/axe.min.js
+          failed=0
+          for lang in en tr; do
+            prefix=""
+            if [ "$lang" = tr ]; then prefix="tr/"; fi
+            for page in index editorial institutional documentation skills start docs evidence; do
+              python3 packages/joomlint/browser/audit.py "http://127.0.0.1:8765/${prefix}${page}.html" --out "$RUNNER_TEMP/gallery-audits/$lang-$page" --axe packages/joomlint/browser/node_modules/axe-core/axe.min.js || failed=1
+            done
+          done
+          exit "$failed"
       - name: Upload review-only static website
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -62,7 +71,5 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: showcase-gallery-audit
-          path: |
-            ${{ runner.temp }}/gallery-audit-en/
-            ${{ runner.temp }}/gallery-audit-tr/
+          path: ${{ runner.temp }}/gallery-audits/
           if-no-files-found: ignore

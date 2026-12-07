@@ -163,11 +163,6 @@ def run(major, browser_out=None, axe_path=None, with_module=False, remediated=Fa
                            "extension:install", "--path=/var/www/html/tmp/joomcraft-starter.zip", "--no-interaction",
                            capture_output=True, text=True, timeout=120)
             result["installer_exit_code"] = installed.returncode
-            if installed.returncode != 0:
-                diagnostic = installed.stdout + "\n" + installed.stderr
-                for secret in (env["JOOMLAB_ADMIN_PASSWORD"], env["JOOMLAB_DB_PASSWORD"]):
-                    diagnostic = diagnostic.replace(secret, "[redacted]")
-                result["installer_diagnostic"] = diagnostic[-2000:]
             check("explicit starter extension installation", installed.returncode == 0)
             activated = dc("exec", "-T", "joomla", "php", "/joomlab/activate.php", template, timeout=30)
             check("fixture template activation", activated.returncode == 0)
@@ -204,11 +199,6 @@ def run(major, browser_out=None, axe_path=None, with_module=False, remediated=Fa
                                     "extension:install", "--path=/var/www/html/tmp/joomcraft-notice.zip",
                                     "--no-interaction", capture_output=True, text=True, timeout=120)
                 result["module_installer_exit_code"] = module_install.returncode
-                if module_install.returncode:
-                    diagnostic = module_install.stdout + "\n" + module_install.stderr
-                    for secret in (env["JOOMLAB_ADMIN_PASSWORD"], env["JOOMLAB_DB_PASSWORD"]):
-                        diagnostic = diagnostic.replace(secret, "[redacted]")
-                    result["module_installer_diagnostic"] = diagnostic[-2000:]
                 check("notice module installation", module_install.returncode == 0)
                 for state, marker in (
                     ("default", "Welcome to JoomCraft."),
@@ -281,15 +271,7 @@ def run(major, browser_out=None, axe_path=None, with_module=False, remediated=Fa
             result["error_type"] = type(exc).__name__
         finally:
             if started:
-                if result["outcome"] != "pass":
-                    try:
-                        logs = dc("logs", "--no-color", "--tail", "60", "joomla", capture_output=True, text=True, timeout=20)
-                        diagnostic = logs.stdout + "\n" + logs.stderr
-                        for secret in (env["JOOMLAB_ADMIN_PASSWORD"], env["JOOMLAB_DB_PASSWORD"]):
-                            diagnostic = diagnostic.replace(secret, "[redacted]")
-                        result["joomla_diagnostic"] = diagnostic[-6000:]
-                    except (OSError, subprocess.SubprocessError):
-                        result["diagnostic_unavailable"] = True
+                # Never include raw container logs or CLI output in exported reports.
                 try:
                     dc("down", "--volumes", "--remove-orphans", check=True, timeout=120)
                 except (OSError, subprocess.SubprocessError):

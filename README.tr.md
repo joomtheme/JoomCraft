@@ -6,7 +6,7 @@
 
 JoomCraft, yapay zekâ kodlama ajanlarına sürdürülebilir, güvenli, erişilebilir ve özgün Joomla! siteleri ve eklentileri geliştirmeyi öğretmeyi amaçlayan, ajan bağımsız bir topluluk girişimidir.
 
-**Durum:** Geliştirme / pre-alpha. Yedi taslak skill, statik denetim aracı, başlangıç şablonu ve deneysel Docker/tarayıcı test altyapısı mevcut. Joomla 5.4.12 ve 6.2.2 üzerinde ilk uçtan uca örnek test başarılı; bu sonuç genel CMS uyumluluğu veya üretime hazır olma iddiası değildir.
+**Durum:** Geliştirme / pre-alpha; yayın beklemede. Yedi taslak skill, proje bazlı kurulum aracı, starter ve notice örnekleri, üç özgün Joomla şablonu ve iki dilli statik galeri önizlemesi mevcut. Joomla 5.4.12 ve 6.2.2 örnek matrisi başarılı; [son kalite denetimine](docs/release/final-quality-audit.md) bakınız. Genel uyumluluk, üretime hazır olma, güvenlik veya WCAG sertifikası iddiası yoktur.
 
 [English](README.md) · [Manifesto](MANIFESTO.md) · [Mimari](ARCHITECTURE.md) · [Yol haritası](ROADMAP.md) · [Katkı](CONTRIBUTING.md)
 
@@ -21,7 +21,7 @@ JoomCraft, yapay zekâ kodlama ajanlarına sürdürülebilir, güvenli, erişile
 | joomla-critic (JoomCritic) | Kanıta dayalı bağımsız tasarım değerlendirmesi |
 | joomla-component, joomla-module, joomla-plugin (JoomForge) | Yerel Joomla eklenti geliştirme |
 
-İlk hedef Joomla 5.4 ve 6.x sürümleridir. Kesin sürümler, PHP gereksinimleri ve ajan uyumluluğu testlerle belirlenecektir.
+Doğrulanmış tarihsel test ortamı: Joomla 5.4.12 / PHP 8.3.37 ve Joomla 6.2.2 / PHP 8.4.28, MariaDB 11.4.14, Linux/amd64. Diğer sürümler ve platformlar doğrulanmadı.
 
 ## Skill kurulumu (geliştirme önizlemesi)
 
@@ -42,7 +42,8 @@ JoomCraft, yapay zekâ kodlama ajanlarına sürdürülebilir, güvenli, erişile
 - [JoomBench karşılaştırma araçları](benchmarks/) — eşleştirilmiş planlama ve sonuç hesaplama; henüz karşılaştırmalı deneme yok
 - [İlk başarılı entegrasyon testi](https://github.com/joomtheme/JoomCraft/actions/runs/47650577885)
 - [JoomLab test ortamı](docker/)
-- [Starter şablon örneği](examples/templates/)
+- [Yerel şablon örnekleri](examples/templates/) — starter, Editorial, Institutional, Documentation
+- [İki dilli Showcase önizlemesi](showcase/) — gerçek CI ekran görüntülerinden statik galeri; canlı demo veya yayın değil
 - [CI testleri](https://github.com/joomtheme/JoomCraft/actions)
 
 ## Sürüm hazırlıkları

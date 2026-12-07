@@ -11,7 +11,7 @@ Disposable integration lab for JoomCraft, developed by Joomla! Türkiye. Develop
 | joomla:5.4.12-php8.3-apache | 8.3 | mariadb:11.4 |
 | joomla:6.2.2-php8.4-apache | 8.4 | mariadb:11.4 |
 
-Joomla tags were listed in the official image documentation on 2026-12-06. Database and image tags can change; successful runs record image IDs. Full immutable digest pinning remains pending. Both target tags passed the starter homepage smoke and browser audits in [CI run 47650577885](https://github.com/joomtheme/JoomCraft/actions/runs/47650577885); this is fixture-specific evidence, not general compatibility certification.
+Joomla tags were listed in the official image documentation on 2026-12-06. Database and image tags can change; successful runs record image IDs. The smoke runner now uses the immutable index digests recorded below. Both target tags passed the starter homepage smoke and browser audits in [CI run 47650577885](https://github.com/joomtheme/JoomCraft/actions/runs/47650577885); this is fixture-specific evidence, not general compatibility certification.
 
 ## Run
 
@@ -42,7 +42,7 @@ Append `--with-module` to either smoke command to build and install the notice m
 
 ### Notice administrator form regression (QA-001)
 
-With both `--with-module` and `--browser-out`, JoomLab additionally logs into the disposable administrator using its generated credential, edits the installed notice instance, submits the native form with its CSRF token, reopens it and checks independent guest rendering. Tests literal comparison characters and HTML-looking text, rejects excessive length and a control character through the server, and restores the empty/default state. No administrator screenshots, credentials or full response bodies are saved by this probe. Without browser dependencies the form check is explicitly skipped. Both CI integration jobs require it. Results are pending for the first implementation revision; this is not comprehensive ACL, CSRF or XSS testing.
+With both `--with-module` and `--browser-out`, JoomLab additionally logs into the disposable administrator using its generated credential, edits the installed notice instance, submits the native form with its CSRF token, reopens it and checks independent guest rendering. Tests literal comparison characters and HTML-looking text, rejects excessive length and a control character through the server, and restores the empty/default state. No administrator screenshots, credentials or full response bodies are saved by this probe. Without browser dependencies the form check is explicitly skipped. Both CI integration jobs require it. Both target integrations passed in CI 47812805145 and subsequent successful main runs; this is not comprehensive ACL, CSRF or XSS testing.
 
 ### Immutable fixture image baseline (SEC-003)
 
@@ -54,4 +54,4 @@ The automated smoke runner uses the Docker Official Images multi-platform index 
 | Joomla 6 | `joomla:6.2.2-php8.4-apache@sha256:94de7bd9aacc0b6474f8c629e40966a4d218be9cfa3b0c5e7c5e35a1ffb010b6` |
 | MariaDB | `mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476` |
 
-Update these pins deliberately after reviewing upstream security updates, checking image provenance and scanning dependencies, then rerun all gates. Pinning prevents silent tag drift; it is not a security certificate. Prior image IDs are config digests, not registry manifest/index digests. CI at the new baseline is pending.
+Update these pins deliberately after reviewing upstream security updates, checking image provenance and scanning dependencies, then rerun all gates. Pinning prevents silent tag drift; it is not a security certificate. Prior image IDs are config digests, not registry manifest/index digests. CI 47836918246 verified the pinned baseline and exact runtime versions. Experimental patched images passed smoke tests in CI 47838553713 but have unresolved scan findings and are not the default. See [final quality audit](../docs/release/final-quality-audit.md).

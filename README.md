@@ -6,7 +6,7 @@
 
 An agent-agnostic initiative to teach AI coding agents how to build maintainable, secure, accessible and distinctive Joomla! websites and extensions.
 
-**Status:** Pre-alpha / development. Seven draft skills, a static scanner, a starter fixture and experimental Docker/browser tests exist. The first full fixture CI passed on Joomla 5.4.12 and 6.2.2; this is not a broad CMS compatibility or production-readiness claim.
+**Status:** Pre-alpha / development, publication on hold. Seven draft skills, a project-local installer, native starter/notice fixtures, three original Joomla showcase templates and a bilingual static gallery preview exist. The exact Joomla 5.4.12 and 6.2.2 fixture matrix passed; see [final quality audit](docs/release/final-quality-audit.md). This is not general compatibility, production readiness or a security/WCAG certificate.
 
 [ Türkçe ](README.tr.md) · [Manifesto](MANIFESTO.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
@@ -25,7 +25,7 @@ AI can generate PHP and HTML. But writing code is not craftsmanship. JoomCraft a
 | joomla-critic (JoomCritic) | Independent evidence-based design review |
 | joomla-component, joomla-module, joomla-plugin (JoomForge) | Native extension engineering |
 
-Initial targets: Joomla 5.4 and 6.x, with exact releases and runtime requirements to be pinned and tested. An exploratory Windows/Codex trial has been recorded; formal Codex, Claude Code and Cursor compatibility remains unverified.
+Verified historical fixture targets: Joomla 5.4.12 / PHP 8.3.37 and Joomla 6.2.2 / PHP 8.4.28, MariaDB 11.4.14, Linux/amd64. Other versions/platforms are not verified. An exploratory Windows/Codex trial has been recorded; formal Codex, Claude Code and Cursor compatibility remains unverified.
 
 ## Install skills (development preview)
 
@@ -46,7 +46,8 @@ From a reviewed local checkout, run `python3 scripts/install.py install --agent 
 - [JoomBench benchmark toolkit](benchmarks/) — paired planning and result aggregation; no comparative trials yet
 - [First successful integration run](https://github.com/joomtheme/JoomCraft/actions/runs/47650577885)
 - [JoomLab integration environment](docker/)
-- [Starter template fixture](examples/templates/)
+- [Native template fixtures](examples/templates/) — starter, Editorial, Institutional and Documentation
+- [Bilingual showcase preview](showcase/) — static gallery from CI screenshots; no live demo or deployment
 - [CI runs](https://github.com/joomtheme/JoomCraft/actions)
 
 ## Release engineering

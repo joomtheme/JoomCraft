@@ -1,5 +1,4 @@
-# Exact Python runtime dependencies observed in successful CI 47813533560.
-playwright==1.57.0
+# Reviewed upstream Playwright Python 1.65.3 metadata (Python >=3.10).
+# Exact runtime version pins; not a hash lock. Greenlet retained from prior CI.
+playwright==1.65.3
 greenlet==3.5.6
-pyee==13.0.1
-typing-extensions==4.16.0

@@ -12,7 +12,7 @@ From repository root, in an isolated Python environment:
     python3 -m playwright install chromium
     npm install --prefix packages/joomlint/browser --ignore-scripts --no-audit --no-fund
 
-Playwright 1.57.0 and axe-core 4.14.1 are direct-version pins, not complete dependency locks. Playwright is Apache-2.0; axe-core is MPL-2.0. Dependencies are installed separately, not vendored into JoomCraft. See https://playwright.dev/python/ and https://github.com/dequelabs/axe-core for upstream notices.
+The proposed browser update pins Playwright 1.65.3 and axe-core 4.14.1; Python 3.10+ is required for the browser environment (the installer still supports 3.9+). The upstream Python release lists greenlet as its only runtime dependency; the old pyee and typing-extensions pins are removed. The pinned driver revision be480cb5adbb37990e8c7042025ae2dedfdc330a declares Chromium 159.0.8154.6. These are version pins, not a hash lock or a claim that all browser vulnerabilities are fixed. New CI evidence is required. Playwright is Apache-2.0; axe-core is MPL-2.0. Dependencies are installed separately, not vendored into JoomCraft. See https://playwright.dev/python/ and https://github.com/dequelabs/axe-core for upstream notices.
 
 ## Run
 

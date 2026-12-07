@@ -21,10 +21,15 @@ All entries describe development changes, not a published release.
 
 - Exploratory Windows/Codex field trial: seven skills reported after workspace correction; generated module install, character-preservation bugfix, upgrade and uninstall observed in disposable Joomla 6.2.2 image environment ([field report](docs/agent-validation/field-trials/2026-12-07-windows-codex.md)).
 
+- Seven skills reference-format and local-link validation; Windows filesystem boundary tests; literal-text notice form regression on both CMS targets.
+- Three original native showcase templates and bilingual static gallery; six showcase integration jobs passed in [CI 47845212543](https://github.com/joomtheme/JoomCraft/actions/runs/47845212543), both gallery homepages passed in [CI 47847074853](https://github.com/joomtheme/JoomCraft/actions/runs/47847074853).
+- Immutable official image references and experimental patched-image comparison (not adopted as default); remaining findings require triage.
+- Proposed browser dependency update to Playwright 1.65.3, no raw CLI/container diagnostics in exported smoke reports, gallery GPL v2 license and expanded page audits; verification pending.
+
 ### Known limitations
-- Formal agent discovery and execution validation (including native traces), full specification compliance and independent JoomCritic evaluation remain incomplete. The exploratory Codex trial is not a compatibility certification.
+- Formal agent discovery and execution validation (including native traces), semantic skill review and independent JoomCritic evaluation remain incomplete. Reference-format validation has passed. The exploratory Codex trial is not a compatibility certification.
 - Joomla fixture checks are not a general compatibility, security or accessibility certification.
-- Component and plugin implementation fixtures, broad lifecycle/ACL tests and immutable dependency pinning remain pending.
+- Component and plugin implementation fixtures, broad lifecycle/ACL tests and dependency/security review remain pending. Image digests and action revisions are pinned; pins are not proof of safety.
 - No real comparative AI benchmark results exist.
 
 No release or tag is created by this changelog.
