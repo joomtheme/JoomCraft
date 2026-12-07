@@ -1,4 +1,6 @@
 import json
+import os
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -64,6 +66,18 @@ class ValidationTests(unittest.TestCase):
         self.report["records"] = [row]
         with self.assertRaises(ValueError):
             self.check()
+
+    @unittest.skipUnless(os.name == "nt", "Requires a real Windows junction")
+    def test_linked_evidence_directory_rejected(self):
+        self.report["records"] = [self.row("core")]
+        outside = self.root.parent / "outside-evidence"
+        self.evidence.rename(outside)
+        subprocess.run(["cmd.exe", "/d", "/c", "mklink", "/J",
+                        str(self.evidence), str(outside)], check=True, capture_output=True)
+        self.addCleanup(self.evidence.rmdir)
+        with self.assertRaises(ValueError):
+            self.check()
+        self.assertTrue((outside / "core.txt").is_file())
 
     def test_plan_mismatch(self):
         self.report["agent"] = "claude"
