@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <extension type="module" client="site" method="upgrade">
     <name>MOD_JOOMCRAFT_NOTICE</name>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
     <creationDate>2026-12-06</creationDate>
     <author>Joomla! Türkiye</author>
     <authorEmail>info@joomlatr.org</authorEmail>
@@ -20,7 +20,7 @@
     <config>
         <fields name="params">
             <fieldset name="basic">
-                <field name="message" type="text" label="MOD_JOOMCRAFT_NOTICE_MESSAGE" filter="string" />
+                <field name="message" type="text" label="MOD_JOOMCRAFT_NOTICE_MESSAGE" filter="raw" validate="noticetext" addruleprefix="JoomCraft\Module\Notice\Site\Rule" maxlength="500" message="MOD_JOOMCRAFT_NOTICE_MESSAGE_INVALID" />
             </fieldset>
         </fields>
     </config>
