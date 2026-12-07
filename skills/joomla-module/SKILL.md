@@ -21,7 +21,7 @@ Map data to dispatcher/helper/service responsibilities and output to tmpl layout
 ## Craft
 - For modern target releases use services/provider.php with Joomla's module and dispatcher factory registration; use AbstractModuleDispatcher when its layout contract fits. Verify namespace, manifest module attribute and actual APIs.
 - Pass view data through the dispatcher; keep complex data logic out of tmpl files. Use native layout selection and allow template overrides.
-- Validate configured/request values; escape text/attributes in context. Enforce access and publication constraints in data queries. Do not trust module visibility as authorization to fetch private records.
+- Validate configured/request values; escape text/attributes in context. Distinguish plain-text preservation from HTML stripping: Joomla's string filter can discard text between comparison signs. When literal text is required, use a verified preservation filter with explicit server-side type, encoding, length and control-character validation; keep contextual escaping. Exercise actual administrator form save/reopen, not only direct database fixtures. Enforce access and publication constraints in data queries. Do not trust module visibility as authorization to fetch private records.
 - Use native language files and meaningful parameter labels. Keep module configuration instance-local. Avoid hardcoded IDs, position assignments and menu assumptions in extension code.
 - Scope CSS, register assets through Web Asset Manager, and account for duplicate instances. Avoid caching user-specific content across identities; AJAX requires its own authorization and input checks.
 - Declare files, namespace and language resources consistently. Preserve extension identity during upgrades.
