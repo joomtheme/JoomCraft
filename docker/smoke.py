@@ -14,7 +14,11 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, ProxyHandler
 
 ROOT = Path(__file__).resolve().parents[1]
-IMAGES = {"5": "joomla:5.4.12-php8.3-apache", "6": "joomla:6.2.2-php8.4-apache"}
+IMAGES = {"5": "joomla:5.4.12-php8.3-apache@sha256:652bf5a6bd0f4788a009615498601b8ec9089eebce8c7af2fce883c7d3ce510d",
+          "6": "joomla:6.2.2-php8.4-apache@sha256:94de7bd9aacc0b6474f8c629e40966a4d218be9cfa3b0c5e7c5e35a1ffb010b6"}
+DB_IMAGE = "mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476"
+EXPECTED_CMS = {"5": "5.4.12", "6": "6.2.2"}
+EXPECTED_PHP = {"5": "8.3.", "6": "8.4."}
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -58,12 +62,12 @@ def starter_stylesheet(html, base):
 
 def run(major, browser_out=None, axe_path=None, with_module=False):
     project = "joomlab-" + secrets.token_hex(6)
-    result = {"target": IMAGES[major], "database": "mariadb:11.4",
+    result = {"target": IMAGES[major], "database": DB_IMAGE,
               "outcome": "incomplete", "checks": [], "image_ids": {}}
     with tempfile.TemporaryDirectory(prefix="joomlab-") as directory:
         # The package is public; allow the container service account to read it.
         Path(directory).chmod(0o755)
-        env = dict(os.environ, JOOMLAB_IMAGE=IMAGES[major],
+        env = dict(os.environ, JOOMLAB_IMAGE=IMAGES[major], JOOMLAB_DB_IMAGE=DB_IMAGE,
                    JOOMLAB_DB_PASSWORD=secrets.token_hex(24),
                    JOOMLAB_ADMIN_PASSWORD="Lab!" + secrets.token_hex(24),
                    JOOMLAB_FIXTURE_DIR=directory)
@@ -110,6 +114,25 @@ def run(major, browser_out=None, axe_path=None, with_module=False):
                             result["readiness"]["http_status"] = exc.code
                 time.sleep(5)
             check("CMS bootstrap and HTTP readiness", ready)
+            # Record the installed CMS and actual running PHP/database versions.
+            # Only read the disposable fixture configuration; print no credentials.
+            version_probe = (
+                'require "/var/www/html/configuration.php"; '
+                '$c = new JConfig(); '
+                'if ($c->host !== "db" || $c->db !== "joomlab" || $c->user !== "joomlab" '
+                '|| $c->sitename !== "JoomLab Fixture") { exit(1); } '
+                '$xml = simplexml_load_file("/var/www/html/administrator/manifests/files/joomla.xml"); '
+                '$db = new mysqli("db", $c->user, $c->password, $c->db); '
+                'echo json_encode(["joomla" => (string) $xml->version, "php" => PHP_VERSION, '
+                '"database" => $db->query("SELECT VERSION()")->fetch_row()[0]], JSON_THROW_ON_ERROR);'
+            )
+            result["versions"] = json.loads(dc(
+                "exec", "-T", "joomla", "php", "-r", version_probe, check=True,
+                capture_output=True, text=True, timeout=30).stdout)
+            check("exact CMS and runtime versions",
+                  result["versions"]["joomla"] == EXPECTED_CMS[major]
+                  and result["versions"]["php"].startswith(EXPECTED_PHP[major])
+                  and result["versions"]["database"].startswith("11.4."))
             # InstallerHelper unpacks beside the archive. Preserve the read-only
             # fixture mount and stage a disposable copy in Joomla's writable tmp.
             staged = dc("exec", "-T", "--user", "www-data", "joomla", "cp",
@@ -175,10 +198,24 @@ def run(major, browser_out=None, axe_path=None, with_module=False):
                 else:
                     result["checks"].append({"name": "notice administrator form regression", "status": "skip",
                                              "reason": "requires browser audit dependencies"})
+            result["image_provenance"] = {}
             for service in ("joomla", "db"):
                 cid = dc("ps", "-q", service, check=True, capture_output=True, text=True, timeout=30).stdout.strip()
                 result["image_ids"][service] = subprocess.check_output(
                     ["docker", "inspect", "--format", "{{.Image}}", cid], text=True, timeout=30).strip()
+                image_id = result["image_ids"][service]
+                inspected = json.loads(subprocess.check_output(
+                    ["docker", "image", "inspect", image_id], text=True, timeout=30))[0]
+                expected = IMAGES[major] if service == "joomla" else DB_IMAGE
+                digest = expected.split("@", 1)[1]
+                repo_digests = inspected.get("RepoDigests") or []
+                result["image_provenance"][service] = {
+                    "platform": inspected["Os"] + "/" + inspected["Architecture"],
+                    "repo_digests": repo_digests,
+                    "requested_digest": digest,
+                }
+                check("pinned image digest " + service,
+                      any(x.endswith("@" + digest) for x in repo_digests))
             if browser_out is not None:
                 command = [sys.executable, str(ROOT / "packages/joomlint/browser/audit.py"),
                            base + "/", "--out", str(browser_out.resolve())]

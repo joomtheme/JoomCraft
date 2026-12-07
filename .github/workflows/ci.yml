@@ -26,6 +26,19 @@ jobs:
         run: |
           python3 scripts/install.py validate
           python3 -m unittest discover -s scripts -p 'test_install.py' -v
+      - name: Validate full skill format and local Markdown links
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          python3 -m venv "$work/venv"
+          "$work/venv/bin/python" -m pip install --only-binary=:all: strictyaml==1.7.3 python-dateutil==2.9.0.post0 six==1.17.0
+          git init -q "$work/upstream"
+          git -C "$work/upstream" fetch --depth=1 https://github.com/agentskills/agentskills.git 83021e2be457a9b6679148719c1f6074f0ad975e
+          git -C "$work/upstream" checkout --detach FETCH_HEAD
+          test "$(git -C "$work/upstream" rev-parse HEAD)" = "83021e2be457a9b6679148719c1f6074f0ad975e"
+          PYTHONPATH="$work/upstream/skills-ref/src" "$work/venv/bin/python" scripts/validate_skill_refs.py
       - name: Agent validation protocol tests
         run: python3 -m unittest discover -s scripts -p 'test_agent_validation.py' -v
       - name: Build and scan starter archive
@@ -93,6 +106,9 @@ jobs:
           "$RUNNER_TEMP/joomlint-browser-venv/bin/python" -m pip install -r packages/joomlint/browser/requirements.txt
           "$RUNNER_TEMP/joomlint-browser-venv/bin/python" -m playwright install --with-deps chromium
           npm install --prefix packages/joomlint/browser --ignore-scripts --no-audit --no-fund
+          "$RUNNER_TEMP/joomlint-browser-venv/bin/python" -m pip check
+          "$RUNNER_TEMP/joomlint-browser-venv/bin/python" -m pip list --format=json > browser-python-inventory.json
+          npm ls --prefix packages/joomlint/browser --all --json > browser-npm-inventory.json
       - name: Validate browser checks on known fixtures
         run: python3 -m unittest discover -s packages/joomlint/browser -v
       - name: Build, install and audit Joomla
@@ -105,6 +121,8 @@ jobs:
           path: |
             runtime-report.json
             browser-report/
+            browser-python-inventory.json
+            browser-npm-inventory.json
           if-no-files-found: ignore
   candidate:
     if: github.event_name != 'pull_request'

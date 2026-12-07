@@ -43,3 +43,15 @@ Append `--with-module` to either smoke command to build and install the notice m
 ### Notice administrator form regression (QA-001)
 
 With both `--with-module` and `--browser-out`, JoomLab additionally logs into the disposable administrator using its generated credential, edits the installed notice instance, submits the native form with its CSRF token, reopens it and checks independent guest rendering. Tests literal comparison characters and HTML-looking text, rejects excessive length and a control character through the server, and restores the empty/default state. No administrator screenshots, credentials or full response bodies are saved by this probe. Without browser dependencies the form check is explicitly skipped. Both CI integration jobs require it. Results are pending for the first implementation revision; this is not comprehensive ACL, CSRF or XSS testing.
+
+### Immutable fixture image baseline (SEC-003)
+
+The automated smoke runner uses the Docker Official Images multi-platform index digests below (reviewed 2026-12-07). The Compose DB default is pinned; manual Joomla overrides remain possible for exploratory use and are not compatibility evidence. Runtime reports record installed CMS/PHP/database versions, image config IDs, platform and repo digests. CI verifies the selected digest and declared version families. Only the actual tested platform is claimed.
+
+| Image | Pinned reference |
+| --- | --- |
+| Joomla 5 | `joomla:5.4.12-php8.3-apache@sha256:652bf5a6bd0f4788a009615498601b8ec9089eebce8c7af2fce883c7d3ce510d` |
+| Joomla 6 | `joomla:6.2.2-php8.4-apache@sha256:94de7bd9aacc0b6474f8c629e40966a4d218be9cfa3b0c5e7c5e35a1ffb010b6` |
+| MariaDB | `mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476` |
+
+Update these pins deliberately after reviewing upstream security updates, checking image provenance and scanning dependencies, then rerun all gates. Pinning prevents silent tag drift; it is not a security certificate. Prior image IDs are config digests, not registry manifest/index digests. CI at the new baseline is pending.
