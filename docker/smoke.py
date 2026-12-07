@@ -19,6 +19,8 @@ IMAGES = {"5": "joomla:5.4.12-php8.3-apache@sha256:652bf5a6bd0f4788a009615498601
 DB_IMAGE = "mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476"
 EXPECTED_CMS = {"5": "5.4.12", "6": "6.2.2"}
 EXPECTED_PHP = {"5": "8.3.", "6": "8.4."}
+PATCHED_IMAGES = {"5": "joomlab-patched-joomla5:ci", "6": "joomlab-patched-joomla6:ci"}
+PATCHED_DB = "joomlab-patched-mariadb:ci"
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -60,14 +62,16 @@ def starter_stylesheet(html, base):
     return None, len(parser.hrefs)
 
 
-def run(major, browser_out=None, axe_path=None, with_module=False):
+def run(major, browser_out=None, axe_path=None, with_module=False, remediated=False):
     project = "joomlab-" + secrets.token_hex(6)
-    result = {"target": IMAGES[major], "database": DB_IMAGE,
+    target = PATCHED_IMAGES[major] if remediated else IMAGES[major]
+    database = PATCHED_DB if remediated else DB_IMAGE
+    result = {"target": target, "database": database, "remediated_candidate": remediated,
               "outcome": "incomplete", "checks": [], "image_ids": {}}
     with tempfile.TemporaryDirectory(prefix="joomlab-") as directory:
         # The package is public; allow the container service account to read it.
         Path(directory).chmod(0o755)
-        env = dict(os.environ, JOOMLAB_IMAGE=IMAGES[major], JOOMLAB_DB_IMAGE=DB_IMAGE,
+        env = dict(os.environ, JOOMLAB_IMAGE=target, JOOMLAB_DB_IMAGE=database,
                    JOOMLAB_DB_PASSWORD=secrets.token_hex(24),
                    JOOMLAB_ADMIN_PASSWORD="Lab!" + secrets.token_hex(24),
                    JOOMLAB_FIXTURE_DIR=directory)
@@ -88,9 +92,21 @@ def run(major, browser_out=None, axe_path=None, with_module=False):
             if with_module:
                 subprocess.run([sys.executable, str(ROOT / "examples/extensions/build.py"),
                                 "--output", str(Path(directory) / "notice.zip")], check=True, timeout=60)
+            selected_ids = {}
+            if remediated:
+                for service, image, upstream in (
+                        ("joomla", target, IMAGES[major]), ("db", database, DB_IMAGE)):
+                    selected_image = json.loads(subprocess.check_output(
+                        ["docker", "image", "inspect", image], text=True, timeout=30))[0]
+                    labels = selected_image["Config"].get("Labels") or {}
+                    check("remediation candidate base " + service,
+                          labels.get("org.joomcraft.lab.base") == upstream
+                          and selected_image["Os"] == "linux" and selected_image["Architecture"] == "amd64")
+                    selected_ids[service] = selected_image["Id"]
             dc("config", "--quiet", check=True, timeout=30)
             started = True
-            dc("up", "-d", check=True, timeout=600)
+            options = ["--pull", "never"] if remediated else []
+            dc("up", "-d", *options, check=True, timeout=600)
             port = dc("port", "joomla", "80", check=True, capture_output=True, text=True, timeout=30).stdout.strip()
             if not re.fullmatch(r"127\.0\.0\.1:[0-9]+", port):
                 raise RuntimeError("Unexpected non-loopback port")
@@ -214,8 +230,13 @@ def run(major, browser_out=None, axe_path=None, with_module=False):
                     "repo_digests": repo_digests,
                     "requested_digest": digest,
                 }
-                check("pinned image digest " + service,
-                      any(x.endswith("@" + digest) for x in repo_digests))
+                if remediated:
+                    result["image_provenance"][service]["upstream_base"] = expected
+                    result["image_provenance"][service]["candidate_image_id"] = image_id
+                    check("locally built candidate identity " + service, image_id == selected_ids[service])
+                else:
+                    check("pinned image digest " + service,
+                          any(x.endswith("@" + digest) for x in repo_digests))
             if browser_out is not None:
                 command = [sys.executable, str(ROOT / "packages/joomlint/browser/audit.py"),
                            base + "/", "--out", str(browser_out.resolve())]
@@ -258,12 +279,13 @@ if __name__ == "__main__":
     parser.add_argument("--browser-out", type=Path)
     parser.add_argument("--axe", type=Path)
     parser.add_argument("--with-module", action="store_true", help="exercise JoomForge notice fixture")
+    parser.add_argument("--remediated", action="store_true", help="test locally built remediation candidates; never pull their tags")
     args = parser.parse_args()
     if args.browser_out is not None and args.browser_out.exists():
         parser.error("browser output directory must not already exist")
     if args.report.exists():
         parser.error("report path must not already exist")
-    result = run(args.joomla, args.browser_out, args.axe, args.with_module)
+    result = run(args.joomla, args.browser_out, args.axe, args.with_module, args.remediated)
     with args.report.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2)
         stream.write("\n")

@@ -1,0 +1,76 @@
+name: Image remediation candidates
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/image-remediation.yml'
+      - 'docker/remediation/**'
+      - 'docker/build_remediation.py'
+      - 'docker/smoke.py'
+permissions:
+  contents: read
+jobs:
+  compare-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Fetch verified toolchain and scanner
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/remediation-tools" "$RUNNER_TEMP/remediation-context" remediation-reports
+          cd "$RUNNER_TEMP/remediation-tools"
+          curl -fSL --proto '=https' --proto-redir '=https' --retry 3 https://go.dev/dl/go1.26.11.linux-amd64.tar.gz -o go.tar.gz
+          echo '9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec  go.tar.gz' | sha256sum -c -
+          tar -xzf go.tar.gz
+          curl -fSL --proto '=https' --proto-redir '=https' --retry 3 https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz -o trivy.tar.gz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tar.gz' | sha256sum -c -
+          tar -xzf trivy.tar.gz trivy
+          ./go/bin/go version
+          ./trivy --version
+      - name: Rebuild upstream gosu with patched Go
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q "$RUNNER_TEMP/gosu-src"
+          git -C "$RUNNER_TEMP/gosu-src" fetch --depth=1 https://github.com/tianon/gosu.git 29b939aa5bd4dc588af765b8248f6e39150d2565
+          git -C "$RUNNER_TEMP/gosu-src" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/gosu-src" rev-parse HEAD)" = 29b939aa5bd4dc588af765b8248f6e39150d2565
+          cd "$RUNNER_TEMP/gosu-src"
+          export GOTOOLCHAIN=local CGO_ENABLED=0 GOOS=linux GOARCH=amd64
+          export GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org
+          go="$RUNNER_TEMP/remediation-tools/go/bin/go"
+          "$go" mod download
+          "$go" mod verify
+          "$go" build -mod=readonly -trimpath -buildvcs=true -ldflags '-w' -o "$RUNNER_TEMP/remediation-context/gosu" .
+          git diff --exit-code
+          cp LICENSE "$RUNNER_TEMP/remediation-context/gosu-LICENSE"
+          "$go" version -m "$RUNNER_TEMP/remediation-context/gosu" | tee "$GITHUB_WORKSPACE/remediation-reports/gosu-build.txt"
+          "$RUNNER_TEMP/remediation-context/gosu" --version
+      - name: Build and scan baseline and remediation images
+        run: python3 docker/build_remediation.py "$RUNNER_TEMP/remediation-tools/trivy" "$RUNNER_TEMP/remediation-context" remediation-reports
+      - name: Install existing browser test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/remediation-venv"
+          echo "$RUNNER_TEMP/remediation-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/remediation-venv/bin/python" -m pip install -r packages/joomlint/browser/requirements.txt
+          "$RUNNER_TEMP/remediation-venv/bin/python" -m playwright install --with-deps chromium
+          npm install --prefix packages/joomlint/browser --ignore-scripts --no-audit --no-fund
+      - name: Test remediated Joomla 5 with the existing required checks
+        run: python3 docker/smoke.py --joomla 5 --remediated --with-module --report remediation-reports/runtime-5.json --browser-out remediation-reports/browser-5 --axe packages/joomlint/browser/node_modules/axe-core/axe.min.js
+      - name: Test remediated Joomla 6 with the existing required checks
+        if: success() || failure()
+        run: |
+          test -x "$RUNNER_TEMP/remediation-venv/bin/python"
+          python3 docker/smoke.py --joomla 6 --remediated --with-module --report remediation-reports/runtime-6.json --browser-out remediation-reports/browser-6 --axe packages/joomlint/browser/node_modules/axe-core/axe.min.js
+      - name: Upload reports only (no images or binaries)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: image-remediation-evidence
+          path: remediation-reports/
+          if-no-files-found: error

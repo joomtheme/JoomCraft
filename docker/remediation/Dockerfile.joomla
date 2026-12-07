@@ -1,0 +1,8 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+ARG BASE_IMAGE
+LABEL org.joomcraft.lab.base="${BASE_IMAGE}" org.joomcraft.lab.purpose="remediation-candidate"
+# Keep upstream signed repositories and release suite; do not mix distributions.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
