@@ -4,9 +4,10 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import stat
 import sys
 
-from install import SKILLS, TARGETS, SOURCE, MARKER, operate, validate_source, managed, safe_tree, target_root
+from install import SKILLS, TARGETS, SOURCE, MARKER, operate, validate_source, managed, safe_tree, target_root, checked_path
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "docs/agent-validation/cases.json"
@@ -17,6 +18,9 @@ def digest(data):
 
 
 def read(path):
+    info = checked_path(path)
+    if info is None or not stat.S_ISREG(info.st_mode):
+        raise ValueError("Missing or unsafe JSON file")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -48,7 +52,7 @@ def installed_fingerprint(project, agent):
 
 def prepare(out, agent):
     out = out.absolute()
-    if out.resolve().is_relative_to(ROOT) or out.exists() or out.is_symlink():
+    if checked_path(out) is not None or out.resolve().is_relative_to(ROOT):
         raise ValueError("Use a new directory outside JoomCraft")
     cases = catalog()
     inventory = {name: validate_source(SOURCE / name, name) for name in SKILLS}
@@ -97,9 +101,10 @@ def assess(plan, report, evidence_dir):
             if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", name) or name in (".", ".."):
                 raise ValueError("Invalid evidence filename")
             path = evidence_dir / name
-            if evidence_dir.is_symlink() or path.is_symlink() or not path.is_file():
+            info = checked_path(path)
+            if info is None or not stat.S_ISREG(info.st_mode):
                 raise ValueError("Missing or unsafe evidence file")
-            if not path.stat().st_size or path.stat().st_size > 20 * 1024 * 1024:
+            if not info.st_size or info.st_size > 20 * 1024 * 1024:
                 raise ValueError("Empty or oversized evidence file")
             if digest(path.read_bytes()) != row.get("evidence_sha256"):
                 raise ValueError("Evidence hash mismatch")
