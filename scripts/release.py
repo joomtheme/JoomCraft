@@ -5,12 +5,13 @@ import json
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import zipfile
 import zlib
 
-from install import SKILLS, validate_source
+from install import SKILLS, validate_source, checked_path
 
 ROOT = Path(__file__).resolve().parents[1]
 STAMP = (2026, 12, 6, 0, 0, 0)
@@ -54,7 +55,8 @@ def tracked_inventory():
                 raise ValueError("Unexpected skill file type: " + rel)
             dest = rel
         source = ROOT / rel
-        if source.is_symlink() or not source.is_file() or not source.resolve().is_relative_to(ROOT):
+        info = checked_path(source)
+        if info is None or not stat.S_ISREG(info.st_mode) or not source.resolve().is_relative_to(ROOT):
             raise ValueError("Unsafe or missing tracked source: " + rel)
         if dest in entries:
             raise ValueError("Duplicate archive path: " + dest)
@@ -86,7 +88,7 @@ def build(version, output):
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+-alpha\.[1-9][0-9]*", version):
         raise ValueError("Expected candidate version such as 0.1.0-alpha.1")
     output = output.absolute()
-    if output.exists() or output.is_symlink():
+    if checked_path(output) is not None:
         raise ValueError("Output must be a new directory")
     if output.resolve().is_relative_to(ROOT):
         raise ValueError("Use an output directory outside the checkout")
