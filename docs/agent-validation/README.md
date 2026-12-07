@@ -1,6 +1,6 @@
 # JoomCraft Agent Validation
 
-Development status: manual client validation protocol and evidence checker; no actual client session results yet.
+Development status: manual client validation protocol and evidence checker. [First exploratory Windows/Codex field trial](field-trials/2026-12-07-windows-codex.md) recorded on 7 December 2026. The trial used adapted prompts and lacks native invocation evidence and full metadata; formal validation remains incomplete.
 
 ## Scope
 
