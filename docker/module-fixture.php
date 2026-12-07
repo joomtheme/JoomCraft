@@ -37,6 +37,25 @@ try {
     $insert = $db->prepare("INSERT INTO `$menu` (moduleid, menuid) VALUES (?, 0)");
     $insert->bind_param('i', $id);
     $insert->execute();
+    // The fresh administrator's first-login guided tour can redirect browser tests.
+    // Opt out only for the known disposable fixture account; keep Joomla ACL,
+    // CSRF, validation and the guided-tours plugin itself unchanged.
+    $users = $config->dbprefix . 'users';
+    $fixtureUser = $db->query("SELECT id, params FROM `$users` WHERE username='joomlabadmin' AND email='tester@example.invalid' FOR UPDATE");
+    if ($fixtureUser->num_rows !== 1) {
+        throw new RuntimeException('Expected the disposable administrator');
+    }
+    $account = $fixtureUser->fetch_assoc();
+    $preferences = json_decode($account['params'] ?: '{}', false, 512, JSON_THROW_ON_ERROR);
+    if (!is_object($preferences)) {
+        throw new RuntimeException('Expected administrator preferences object');
+    }
+    $preferences->allowTourAutoStart = 0;
+    $encoded = json_encode($preferences, JSON_THROW_ON_ERROR);
+    $userId = (int) $account['id'];
+    $optOut = $db->prepare("UPDATE `$users` SET params=? WHERE id=?");
+    $optOut->bind_param('si', $encoded, $userId);
+    $optOut->execute();
     $db->commit();
     echo "Fixture module state selected: $id\n";
 } catch (Throwable $e) {

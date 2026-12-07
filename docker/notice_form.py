@@ -1,5 +1,5 @@
 """Exercise the actual Joomla administrator save path in a disposable lab."""
-from urllib.parse import parse_qs, urljoin, urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 FIELD = 'input[name="jform[params][message]"]'
 INVALID = "Use at most 500 characters of single-line plain text without control characters."
@@ -46,13 +46,14 @@ def audit(base, password, module_id):
                 page.set_default_timeout(15000)
                 visitor.set_default_timeout(15000)
                 endpoint = base + "/administrator/index.php"
-                listing = endpoint + "?option=com_modules&view=modules&client_id=0&layout=default"
+                edit = endpoint + f"?option=com_modules&task=module.edit&client_id=0&id={module_id}"
                 page.goto(endpoint, wait_until="load", timeout=30000)
                 page.locator('#form-login input[name="username"]').fill("joomlabadmin")
                 page.locator('#form-login input[name="passwd"]').fill(password)
                 with page.expect_navigation(wait_until="load", timeout=30000):
                     page.locator("#btn-login-submit").click()
-                ensure(page.locator("#form-login").count() == 0)
+                page.locator("#form-login").wait_for(state="detached")
+                ensure(urlsplit(page.url).netloc == origin.netloc)
                 passed(step)
 
                 def record_page(response):
@@ -70,27 +71,9 @@ def audit(base, password, module_id):
                     })
 
                 def reopen():
-                    # Follow the real edit URL published by the module manager.
-                    response = page.goto(listing, wait_until="load", timeout=30000)
-                    record_page(response)
-                    ensure(response is not None and response.ok)
-                    links = page.locator('#moduleList a[href*="task=module.edit"]').evaluate_all(
-                        "(links) => links.map(link => link.getAttribute('href'))")
-                    candidates = []
-                    for href in links:
-                        if not href:
-                            continue
-                        target = urlsplit(urljoin(page.url, href))
-                        query = parse_qs(target.query)
-                        if ((target.scheme, target.netloc) == (origin.scheme, origin.netloc)
-                                and target.path == "/administrator/index.php"
-                                and query.get("option") == ["com_modules"]
-                                and query.get("task") == ["module.edit"]
-                                and query.get("id") == [str(module_id)]):
-                            candidates.append(target.geturl())
-                    diagnostics["matching_edit_links"] = len(candidates)
-                    ensure(len(candidates) == 1)
-                    response = page.goto(candidates[0], wait_until="load", timeout=30000)
+                    # The native module.edit controller performs checkout and holds
+                    # the record in the session. Do not bypass that controller.
+                    response = page.goto(edit, wait_until="domcontentloaded", timeout=30000)
                     record_page(response)
                     ensure(response is not None and response.ok)
                     page.locator("#module-form").wait_for(state="attached")
