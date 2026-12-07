@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="template" client="site" method="upgrade">
+    <name>joomcraft_documentation</name>
+    <version>0.1.0</version>
+    <creationDate>2026-12-07</creationDate>
+    <author>Joomla! Türkiye</author>
+    <authorEmail>info@joomlatr.org</authorEmail>
+    <authorUrl>https://joomlatr.org</authorUrl>
+    <copyright>Copyright (C) 2026 Joomla! Türkiye</copyright>
+    <license>GNU General Public License version 2; see LICENSE</license>
+    <description>TPL_JOOMCRAFT_DOCUMENTATION_XML_DESCRIPTION</description>
+    <files>
+        <filename>index.php</filename>
+        <filename>joomla.asset.json</filename>
+        <filename>templateDetails.xml</filename>
+        <filename>LICENSE</filename>
+    </files>
+    <media destination="templates/site/joomcraft_documentation" folder="media">
+        <folder>css</folder>
+    </media>
+    <positions>
+        <position>header</position>
+        <position>navigation</position>
+        <position>sidebar</position>
+        <position>footer</position>
+    </positions>
+    <languages folder="language">
+        <language tag="en-GB">en-GB/tpl_joomcraft_documentation.ini</language>
+        <language tag="en-GB">en-GB/tpl_joomcraft_documentation.sys.ini</language>
+        <language tag="tr-TR">tr-TR/tpl_joomcraft_documentation.ini</language>
+        <language tag="tr-TR">tr-TR/tpl_joomcraft_documentation.sys.ini</language>
+    </languages>
+</extension>

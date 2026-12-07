@@ -1,0 +1,13 @@
+{
+  "name": "joomcraft_editorial",
+  "version": "0.1.0",
+  "description": "Local stylesheet for JoomCraft Editorial",
+  "assets": [
+    {
+      "name": "template.joomcraft-editorial",
+      "type": "style",
+      "uri": "media/templates/site/joomcraft_editorial/css/template.css",
+      "version": "auto"
+    }
+  ]
+}

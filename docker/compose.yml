@@ -39,6 +39,8 @@ services:
         read_only: true
       - ./activate.php:/joomlab/activate.php:ro
       - ./module-fixture.php:/joomlab/module-fixture.php:ro
+      - ./showcase-fixture.php:/joomlab/showcase-fixture.php:ro
+      - ./showcase-content.json:/joomlab/showcase-content.json:ro
 volumes:
   db_data:
   site_data:

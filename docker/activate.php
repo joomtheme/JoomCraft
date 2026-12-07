@@ -3,7 +3,7 @@
  * JoomLab fixture-only default style assignment. Not a Joomla extension.
  * Copyright (C) 2026 Joomla! Türkiye. See repository LICENSE.
  */
-if (PHP_SAPI !== 'cli') {
+if (PHP_SAPI !== 'cli' || $argc > 2 || !in_array($argv[1] ?? 'starter', ['starter','editorial','institutional','documentation'], true)) {
     exit(1);
 }
 require '/var/www/html/configuration.php';
@@ -17,9 +17,12 @@ if ($config->host !== 'db' || $config->db !== 'joomlab' || $config->user !== 'jo
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $db = new mysqli('db', $config->user, $config->password, $config->db);
 $styles = $config->dbprefix . 'template_styles';
+$template = 'joomcraft_' . ($argv[1] ?? 'starter');
 $db->begin_transaction();
 try {
-    $rows = $db->query("SELECT id FROM `$styles` WHERE client_id=0 AND template='joomcraft_starter' ORDER BY id FOR UPDATE");
+    $query = $db->prepare("SELECT id FROM `$styles` WHERE client_id=0 AND template=? ORDER BY id FOR UPDATE");
+    $query->execute([$template]);
+    $rows = $query->get_result();
     if ($rows->num_rows !== 1) {
         throw new RuntimeException('Expected one installed starter style');
     }

@@ -1,0 +1,75 @@
+name: JoomCraft showcase
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'examples/templates/**'
+      - 'docker/**'
+      - 'packages/joomlint/**'
+      - '.github/workflows/showcase.yml'
+permissions:
+  contents: read
+jobs:
+  static-showcase:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build, lint and reproduce each native template
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p showcase-static
+          php -n -l docker/showcase-fixture.php
+          php -n -l docker/activate.php
+          for variant in editorial institutional documentation; do
+            work="$(mktemp -d)"
+            python3 examples/templates/build.py --template "$variant" --output "showcase-static/joomcraft-$variant.zip"
+            python3 examples/templates/build.py --template "$variant" --output "$work/repeat.zip"
+            cmp "showcase-static/joomcraft-$variant.zip" "$work/repeat.zip"
+            python3 -m zipfile -e "$work/repeat.zip" "$work/template"
+            python3 packages/joomlint/joomlint.py scan "$work/template" --format json > "showcase-static/$variant.json"
+            rm -rf "$work"
+          done
+          (cd showcase-static && sha256sum *.zip > SHA256SUMS)
+      - name: Upload review-only packages and static reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: showcase-static
+          path: showcase-static/
+          if-no-files-found: error
+  runtime:
+    needs: static-showcase
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        joomla: ['5', '6']
+        variant: [editorial, institutional, documentation]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install pinned browser tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/showcase-venv"
+          echo "$RUNNER_TEMP/showcase-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/showcase-venv/bin/python" -m pip install -r packages/joomlint/browser/requirements.txt
+          "$RUNNER_TEMP/showcase-venv/bin/python" -m playwright install --with-deps chromium
+          npm install --prefix packages/joomlint/browser --ignore-scripts --no-audit --no-fund
+      - name: Native template installation and browser evidence
+        run: python3 docker/smoke.py --joomla ${{ matrix.joomla }} --template ${{ matrix.variant }} --report showcase-runtime.json --browser-out showcase-browser --axe packages/joomlint/browser/node_modules/axe-core/axe.min.js
+      - name: Upload runtime evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: showcase-${{ matrix.variant }}-${{ matrix.joomla }}
+          path: |
+            showcase-runtime.json
+            showcase-browser/
+          if-no-files-found: error

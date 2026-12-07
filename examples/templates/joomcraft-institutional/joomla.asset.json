@@ -1,0 +1,13 @@
+{
+  "name": "joomcraft_institutional",
+  "version": "0.1.0",
+  "description": "Local stylesheet for JoomCraft Institutional",
+  "assets": [
+    {
+      "name": "template.joomcraft-institutional",
+      "type": "style",
+      "uri": "media/templates/site/joomcraft_institutional/css/template.css",
+      "version": "auto"
+    }
+  ]
+}

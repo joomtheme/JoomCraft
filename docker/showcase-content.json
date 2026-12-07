@@ -1,0 +1,68 @@
+{
+  "editorial": {
+    "heading": "Fieldnotes — the weekend edition",
+    "kicker": "FIELDNOTES / A sample publication",
+    "sidebar": "About this edition",
+    "articles": [
+      [
+        "The art of noticing",
+        "A slower way to read a changing city. The familiar details of streets, workshops and public spaces become a record of everyday life.",
+        "<h2>Look more closely</h2><p>Start with one street, one question and a notebook. This fictional feature illustrates long-form reading, real Joomla article navigation and flexible editorial typography.</p><blockquote>Good stories begin with attention, not decoration.</blockquote>"
+      ],
+      [
+        "Designing for the everyday",
+        "The small choices that make a public space useful, memorable and welcoming.",
+        "<h2>Details matter</h2><p>Think about shade, walking routes, signs and quiet places to sit. These sample notes are illustrative, not reporting on a real place.</p>"
+      ],
+      [
+        "A library without walls",
+        "How a fictional neighborhood reading group shares ideas, books and conversations.",
+        "<h2>Make room for readers</h2><p>Keep the reading experience accessible and allow room for longer titles and translations.</p>"
+      ]
+    ]
+  },
+  "institutional": {
+    "heading": "Civic Studio — service guide",
+    "kicker": "CIVIC STUDIO / Fictional service directory",
+    "sidebar": "Information and support",
+    "articles": [
+      [
+        "Find the right service, without the guesswork",
+        "A fictional community service directory designed around clear information, practical steps and easy-to-find support.",
+        "<h2>Start here</h2><p>Choose an information page to understand the sample service. This demonstration does not accept applications, bookings or payments.</p><h2>What to expect</h2><p>Read the requirements, prepare your questions and identify the next step. No real organization or endorsement is implied.</p>"
+      ],
+      [
+        "Community resources",
+        "Browse a sample guide to shared spaces, local learning and practical information.",
+        "<h2>Resource checklist</h2><ul><li>Check eligibility and opening arrangements.</li><li>Read the available information before making a request.</li></ul><p>All examples are synthetic.</p>"
+      ],
+      [
+        "How to get support",
+        "A straightforward example of an information and assistance page.",
+        "<h2>Prepare your question</h2><p>Describe the topic and the information you need. This template preview does not provide a live contact form or a real service desk.</p>"
+      ]
+    ]
+  },
+  "documentation": {
+    "heading": "Workshop Docs — developer guide",
+    "kicker": "WORKSHOP DOCS / Example documentation",
+    "sidebar": "Reading guide",
+    "articles": [
+      [
+        "Start with the native Joomla workflow",
+        "A practical fictional guide to templates, asset registration and isolated verification.",
+        "<h2>Build a template package</h2><p>Use the JoomCraft source checkout and choose a new output file.</p><pre><code>python3 examples/templates/build.py --template documentation --output /tmp/joomcraft-docs.zip</code></pre><h2>Verify the result</h2><p>Install the archive in a disposable test environment. Confirm navigation, content and local assets before making compatibility claims.</p>"
+      ],
+      [
+        "Register local assets",
+        "Keep stylesheet ownership clear with Joomla Web Asset Manager and predictable media paths.",
+        "<h2>Asset declaration</h2><pre><code>{ &quot;name&quot;: &quot;template.example&quot;, &quot;type&quot;: &quot;style&quot; }</code></pre><p>This is an illustrative fragment, not a complete asset manifest.</p>"
+      ],
+      [
+        "Read the verification report",
+        "Separate measured results from untested behavior and review the exact environment.",
+        "<h2>Evidence checklist</h2><ol><li>Record the Joomla and PHP versions.</li><li>Check the installed template and content routes.</li><li>Review screenshots, failures and skipped checks.</li></ol>"
+      ]
+    ]
+  }
+}

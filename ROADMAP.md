@@ -18,7 +18,7 @@ Draft scope; dates and versions are planning targets, not commitments.
 - [x] Implement project-local skill installer with frontmatter subset checks, dry-run, status and safe uninstall
 - [x] Add installer unit tests and CI wiring
 - [x] Verify installer unit tests in CI (run 47652669723)
-- [ ] Verify full Agent Skills specification compliance
+- [x] Verify seven skills with upstream reference validator and local Markdown link gate (run 47836918246; semantic/client verification remains pending)
 - [x] Implement agent validation workspaces, nine-case catalog and observer evidence checker
 - [x] Add synthetic validation tests and wire them into CI
 - [ ] Verify validation protocol tests in CI
@@ -51,7 +51,7 @@ Exit gate: reproducible template install/render on every claimed target; agent o
 - [x] Add GitHub Actions static and Joomla 5/6 integration workflows
 - [x] Verify first static CI and packaged starter scan (run 47648893863)
 - [x] Resolve fixture installation/asset failures; first full CI passed ([run 47650577885](https://github.com/joomtheme/JoomCraft/actions/runs/47650577885))
-- [ ] Verify immutable image digests and actual runtime versions
+- [x] Verify immutable image digests and actual runtime versions (run 47836918246; security findings remain open)
 
 Exit gate: required checks run reproducibly and known blocking defects are detected.
 
@@ -71,7 +71,7 @@ Exit gate: required checks run reproducibly and known blocking defects are detec
 See the [alpha completion plan](docs/release/alpha-completion-plan.md) for ordered delivery gates and proposed scope.
 
 - [ ] Complete security, dependency, skill format and release scope audit
-- [ ] Implement original Editorial, Institutional and Documentation native Joomla demo templates with reproducible sample content
+- [x] Implement initial original Editorial, Institutional and Documentation native template sources and synthetic sample content fixture (CI verification pending)
 - [ ] Validate each showcase entry in JoomLab with screenshots and evidence
 - [ ] Build bilingual static showcase and installation documentation
 - [ ] Obtain hosting/deployment and narrowed alpha scope approval; publish only after required gates pass

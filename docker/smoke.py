@@ -49,11 +49,11 @@ class StylesheetLinks(HTMLParser):
                 self.hrefs.append(href)
 
 
-def starter_stylesheet(html, base):
+def starter_stylesheet(html, base, template="starter"):
     parser = StylesheetLinks()
     parser.feed(html)
     origin = urlsplit(base)
-    expected = "/media/templates/site/joomcraft_starter/css/template.css"
+    expected = f"/media/templates/site/joomcraft_{template}/css/template.css"
     for href in parser.hrefs:
         url = urljoin(base + "/", href)
         parts = urlsplit(url)
@@ -62,11 +62,15 @@ def starter_stylesheet(html, base):
     return None, len(parser.hrefs)
 
 
-def run(major, browser_out=None, axe_path=None, with_module=False, remediated=False):
+def run(major, browser_out=None, axe_path=None, with_module=False, remediated=False, template="starter"):
+    if template not in ("starter", "editorial", "institutional", "documentation"):
+        raise ValueError("Unknown template")
+    if template != "starter" and with_module:
+        raise ValueError("Notice regression uses the baseline starter fixture")
     project = "joomlab-" + secrets.token_hex(6)
     target = PATCHED_IMAGES[major] if remediated else IMAGES[major]
     database = PATCHED_DB if remediated else DB_IMAGE
-    result = {"target": target, "database": database, "remediated_candidate": remediated,
+    result = {"target": target, "database": database, "remediated_candidate": remediated, "template": template,
               "outcome": "incomplete", "checks": [], "image_ids": {}}
     with tempfile.TemporaryDirectory(prefix="joomlab-") as directory:
         # The package is public; allow the container service account to read it.
@@ -88,7 +92,7 @@ def run(major, browser_out=None, axe_path=None, with_module=False, remediated=Fa
         started = False
         try:
             subprocess.run([sys.executable, str(ROOT / "examples/templates/build.py"),
-                            "--output", str(Path(directory) / "starter.zip")], check=True, timeout=60)
+                            "--template", template, "--output", str(Path(directory) / "starter.zip")], check=True, timeout=60)
             if with_module:
                 subprocess.run([sys.executable, str(ROOT / "examples/extensions/build.py"),
                                 "--output", str(Path(directory) / "notice.zip")], check=True, timeout=60)
@@ -165,11 +169,19 @@ def run(major, browser_out=None, axe_path=None, with_module=False, remediated=Fa
                     diagnostic = diagnostic.replace(secret, "[redacted]")
                 result["installer_diagnostic"] = diagnostic[-2000:]
             check("explicit starter extension installation", installed.returncode == 0)
-            activated = dc("exec", "-T", "joomla", "php", "/joomlab/activate.php", timeout=30)
+            activated = dc("exec", "-T", "joomla", "php", "/joomlab/activate.php", template, timeout=30)
             check("fixture template activation", activated.returncode == 0)
+            if template != "starter":
+                seeded = dc("exec", "-T", "joomla", "php", "/joomlab/showcase-fixture.php",
+                            template, check=True, capture_output=True, text=True, timeout=60)
+                fixture = json.loads(seeded.stdout)
+                result["showcase"] = fixture
             status, body = fetch(base + "/")
             check("starter is active", status == 200 and 'class="jc-site"' in body and 'id="jc-main"' in body)
-            css_url, link_count = starter_stylesheet(body, base)
+            if template != "starter":
+                check("showcase identity and native featured content", f'data-jc-template="{template}"' in body and fixture["heading"] in body and all(title in body for title in fixture["titles"]))
+                check("native menu module", 'mod-menu' in body and "jc-nav" in body)
+            css_url, link_count = starter_stylesheet(body, base, template)
             result["stylesheet_link_count"] = link_count
             check("stylesheet referenced", css_url is not None)
             status, css = fetch(css_url)
@@ -248,6 +260,11 @@ def run(major, browser_out=None, axe_path=None, with_module=False, remediated=Fa
                 if browser_status == "incomplete":
                     raise RuntimeError("Browser audit incomplete")
                 check("browser audit", browser_status == "pass")
+                if template != "starter":
+                    from showcase_browser import verify
+                    route_report = verify(base, fixture, browser_out / "routes")
+                    result["showcase_routes"] = route_report
+                    check("native navigation and article views", all(row["status"] == "pass" for row in route_report))
             result["outcome"] = "pass"
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
             result["outcome"] = "fail" if any(c["status"] == "fail" for c in result["checks"]) else "incomplete"
@@ -280,12 +297,13 @@ if __name__ == "__main__":
     parser.add_argument("--axe", type=Path)
     parser.add_argument("--with-module", action="store_true", help="exercise JoomForge notice fixture")
     parser.add_argument("--remediated", action="store_true", help="test locally built remediation candidates; never pull their tags")
+    parser.add_argument("--template", choices=("starter", "editorial", "institutional", "documentation"), default="starter")
     args = parser.parse_args()
     if args.browser_out is not None and args.browser_out.exists():
         parser.error("browser output directory must not already exist")
     if args.report.exists():
         parser.error("report path must not already exist")
-    result = run(args.joomla, args.browser_out, args.axe, args.with_module, args.remediated)
+    result = run(args.joomla, args.browser_out, args.axe, args.with_module, args.remediated, args.template)
     with args.report.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2)
         stream.write("\n")

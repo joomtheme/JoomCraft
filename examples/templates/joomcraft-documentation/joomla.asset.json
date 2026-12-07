@@ -1,0 +1,13 @@
+{
+  "name": "joomcraft_documentation",
+  "version": "0.1.0",
+  "description": "Local stylesheet for JoomCraft Documentation",
+  "assets": [
+    {
+      "name": "template.joomcraft-documentation",
+      "type": "style",
+      "uri": "media/templates/site/joomcraft_documentation/css/template.css",
+      "version": "auto"
+    }
+  ]
+}
