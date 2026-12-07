@@ -19,8 +19,10 @@ All entries describe development changes, not a published release.
 - Notice module installation, default/configured output, escaping and publication checks: [CI 47652283574](https://github.com/joomtheme/JoomCraft/actions/runs/47652283574).
 - Installer validation and unit tests: [CI 47652669723](https://github.com/joomtheme/JoomCraft/actions/runs/47652669723) (static job).
 
+- Exploratory Windows/Codex field trial: seven skills reported after workspace correction; generated module install, character-preservation bugfix, upgrade and uninstall observed in disposable Joomla 6.2.2 image environment ([field report](docs/agent-validation/field-trials/2026-12-07-windows-codex.md)).
+
 ### Known limitations
-- Actual agent skill discovery and execution, full specification compliance and independent visual critique are not verified.
+- Formal agent discovery and execution validation (including native traces), full specification compliance and independent JoomCritic evaluation remain incomplete. The exploratory Codex trial is not a compatibility certification.
 - Joomla fixture checks are not a general compatibility, security or accessibility certification.
 - Component and plugin implementation fixtures, broad lifecycle/ACL tests and immutable dependency pinning remain pending.
 - No real comparative AI benchmark results exist.
