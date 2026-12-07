@@ -88,3 +88,20 @@ body.jc-site { margin: 0; background: var(--jc-canvas); color: var(--jc-text); f
 }
 
 .jc-site .jc-docnav .mod-menu a { display:flex; padding-inline:.6rem; }
+
+/* Keep the focused skip link in normal flow instead of covering the masthead.
+   The hidden state remains visually clipped, but keyboard focus reveals a
+   separate usable target above the header. */
+.jc-site .jc-skip:focus {
+    position: relative;
+    inset: auto;
+    display: flex;
+    align-items: center;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - 2rem);
+    min-block-size: 44px;
+    margin: .5rem 1rem;
+    padding: .75rem;
+    clip-path: none;
+    background: var(--jc-surface);
+}

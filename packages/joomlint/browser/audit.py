@@ -91,7 +91,25 @@ def audit(url, out, axe_path, executable=None):
                     page.keyboard.press("Tab")
                     focused = page.evaluate("""() => { const el = document.activeElement;
                         return !!(el && el !== document.body && el !== document.documentElement && el.getClientRects().length); }""")
-                    add("BR-004", "pass" if focused else "fail", scope="first Tab only")
+                    # A focused skip link must not obscure the first brand target.
+                    # Only the original public showcase markup opts into this extra
+                    # geometry check; retain all original first-Tab requirements.
+                    skip_geometry = page.evaluate("""() => {
+                        const skip = document.querySelector('[data-jc-template] .jc-skip');
+                        const brand = document.querySelector('[data-jc-template] .jc-brand');
+                        if (!skip || !brand) return null;
+                        const a = skip.getBoundingClientRect(), b = brand.getBoundingClientRect();
+                        const overlap = Math.max(0, Math.min(a.right,b.right)-Math.max(a.left,b.left)) *
+                            Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+                        return {focused: document.activeElement === skip,
+                                overlap_area: Math.round(overlap * 10) / 10,
+                                brand_width: Math.round(b.width * 10) / 10,
+                                brand_height: Math.round(b.height * 10) / 10};
+                    }""")
+                    focus_ok = focused and (skip_geometry is None or (
+                        skip_geometry["focused"] and skip_geometry["overlap_area"] == 0))
+                    add("BR-004", "pass" if focus_ok else "fail", scope="first Tab only",
+                        skip_geometry=skip_geometry)
                     if axe_path is None or not axe_path.is_file():
                         add("BR-005", "skip", reason="axe-core unavailable")
                     else:
