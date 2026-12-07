@@ -1,4 +1,9 @@
 import tempfile
+import os
+import stat
+import subprocess
+from types import SimpleNamespace
+from unittest.mock import patch
 import unittest
 from pathlib import Path
 
@@ -63,13 +68,72 @@ class InstallerTests(unittest.TestCase):
             self.run_op("uninstall")
         self.assertTrue((self.dest / "user").is_dir())
 
+    def make_symlink(self, link, target, directory=False):
+        try:
+            link.symlink_to(target, target_is_directory=directory)
+        except OSError as exc:
+            if os.name == "nt" and getattr(exc, "winerror", None) == 1314:
+                self.skipTest("Windows symlink privilege unavailable")
+            raise
+
+    def make_junction(self, link, target):
+        subprocess.run(["cmd.exe", "/d", "/c", "mklink", "/J", str(link), str(target)],
+                       check=True, capture_output=True)
+        self.addCleanup(link.rmdir)
+
+    def test_reparse_attribute_rejected(self):
+        with patch.object(Path, "lstat", return_value=SimpleNamespace(
+                st_mode=stat.S_IFDIR, st_file_attributes=stat.FILE_ATTRIBUTE_REPARSE_POINT)):
+            with self.assertRaises(ValueError):
+                tool.checked_stat(self.root)
+
+    def test_linked_project_ancestor_rejected(self):
+        alias = self.root / "alias"
+        self.make_symlink(alias, self.root, directory=True)
+        with self.assertRaises(ValueError):
+            tool.target_root(alias / "project", "codex")
+        self.assertFalse((self.project / ".agents").exists())
+
+    @unittest.skipUnless(os.name == "nt", "Requires a real Windows junction")
+    def test_junction_target_rejected(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        sentinel = outside / "sentinel.txt"
+        sentinel.write_text("preserve", encoding="utf-8")
+        self.make_junction(self.project / ".agents", outside)
+        for command in ("install", "status", "uninstall"):
+            with self.subTest(command=command), self.assertRaises(ValueError):
+                self.run_op(command)
+        self.assertEqual(list(outside.iterdir()), [sentinel])
+        self.assertEqual(sentinel.read_text(encoding="utf-8"), "preserve")
+
+    @unittest.skipUnless(os.name == "nt", "Requires a real Windows junction")
+    def test_junction_inside_skill_rejected(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        sentinel = outside / "sentinel.txt"
+        sentinel.write_text("preserve", encoding="utf-8")
+        self.run_op("install")
+        self.make_junction(self.dest / "linked", outside)
+        with self.assertRaises(ValueError):
+            self.run_op("uninstall")
+        self.assertTrue((self.dest / "SKILL.md").is_file())
+        self.assertEqual(sentinel.read_text(encoding="utf-8"), "preserve")
+
+    @unittest.skipUnless(os.name == "nt", "Requires a real Windows junction")
+    def test_junction_source_rejected(self):
+        self.make_junction(self.skill / "linked", self.project)
+        with self.assertRaises(ValueError):
+            self.run_op("install")
+        self.assertFalse((self.project / ".agents").exists())
+
     def test_symlink_target_rejected(self):
-        (self.project / ".agents").symlink_to(self.source, target_is_directory=True)
+        self.make_symlink(self.project / ".agents", self.source, directory=True)
         with self.assertRaises(ValueError):
             self.run_op("install")
 
     def test_source_symlink_rejected(self):
-        (self.skill / "link.md").symlink_to(self.skill / "SKILL.md")
+        self.make_symlink(self.skill / "link.md", self.skill / "SKILL.md")
         with self.assertRaises(ValueError):
             self.run_op("install")
 
