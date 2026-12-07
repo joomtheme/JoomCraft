@@ -156,7 +156,7 @@ def run(major, browser_out=None, axe_path=None, with_module=False):
                     ("default", "Welcome to JoomCraft."),
                 ):
                     selected = dc("exec", "-T", "joomla", "php", "/joomlab/module-fixture.php",
-                                  state, timeout=30)
+                                  state, timeout=30, capture_output=True, text=True)
                     check("notice fixture state " + state, selected.returncode == 0)
                     status, html = fetch(base + "/")
                     visible = 'class="mod-joomcraft-notice"' in html
@@ -164,6 +164,17 @@ def run(major, browser_out=None, axe_path=None, with_module=False):
                     if state == "custom":
                         expected = expected and "<em>JoomLab dynamic notice</em>" not in html
                     check("notice rendered state " + state, status == 200 and expected)
+                match = re.fullmatch(r"Fixture module state selected: ([1-9][0-9]*)", selected.stdout.strip())
+                check("notice fixture instance identified", match is not None)
+                if browser_out is not None:
+                    from notice_form import audit as notice_form_audit
+                    form_checks = notice_form_audit(base, env["JOOMLAB_ADMIN_PASSWORD"], int(match.group(1)))
+                    result["checks"].extend(form_checks)
+                    if not form_checks or any(row["status"] != "pass" for row in form_checks):
+                        raise RuntimeError("Notice administrator form regression")
+                else:
+                    result["checks"].append({"name": "notice administrator form regression", "status": "skip",
+                                             "reason": "requires browser audit dependencies"})
             for service in ("joomla", "db"):
                 cid = dc("ps", "-q", service, check=True, capture_output=True, text=True, timeout=30).stdout.strip()
                 result["image_ids"][service] = subprocess.check_output(
