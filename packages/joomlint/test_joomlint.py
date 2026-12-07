@@ -1,6 +1,10 @@
 import contextlib
 import io
 import json
+import os
+import stat
+import subprocess
+from types import SimpleNamespace
 from pathlib import Path
 import shutil
 import tempfile
@@ -58,8 +62,29 @@ class ScannerTests(unittest.TestCase):
         with patch("joomlint.shutil.which", return_value=None):
             self.assertEqual(joomlint.scan(self.root)["outcome"], "incomplete")
 
+    def test_reparse_attribute(self):
+        with patch.object(Path, "lstat", return_value=SimpleNamespace(
+                st_mode=stat.S_IFDIR, st_file_attributes=stat.FILE_ATTRIBUTE_REPARSE_POINT)):
+            self.assertEqual(joomlint.scan(self.root)["outcome"], "incomplete")
+
+    @unittest.skipUnless(os.name == "nt", "Requires a real Windows junction")
+    def test_junction(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        junction = self.root / "linked"
+        subprocess.run(["cmd.exe", "/d", "/c", "mklink", "/J", str(junction), str(outside)],
+                       check=True, capture_output=True)
+        self.addCleanup(junction.rmdir)
+        self.assertEqual(joomlint.scan(self.root)["outcome"], "incomplete")
+        self.assertEqual(joomlint.scan(junction)["outcome"], "incomplete")
+
     def test_symlink(self):
-        (self.root / "link.php").symlink_to(self.root / "index.php")
+        try:
+            (self.root / "link.php").symlink_to(self.root / "index.php")
+        except OSError as exc:
+            if os.name == "nt" and getattr(exc, "winerror", None) == 1314:
+                self.skipTest("Windows symlink privilege unavailable")
+            raise
         self.assertEqual(joomlint.scan(self.root)["outcome"], "incomplete")
 
     def test_cli_json(self):
