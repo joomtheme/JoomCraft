@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "examples/extensions/mod_joomcraft_notice"
 ELEMENT = "mod_joomcraft_notice"
 FILES = (
-    ELEMENT + ".xml", "services/provider.php", "src/Dispatcher/Dispatcher.php", "tmpl/default.php",
+    ELEMENT + ".xml", "services/provider.php", "src/Dispatcher/Dispatcher.php", "src/Rule/NoticetextRule.php", "tmpl/default.php",
     "language/en-GB/" + ELEMENT + ".ini", "language/en-GB/" + ELEMENT + ".sys.ini",
     "language/tr-TR/" + ELEMENT + ".ini", "language/tr-TR/" + ELEMENT + ".sys.ini",
 )
@@ -35,6 +35,7 @@ def validate():
         raise ValueError("Unexpected declared files")
     keys = {manifest.findtext("name"), manifest.findtext("description")}
     keys.update(f.get("label") for f in manifest.findall(".//field"))
+    keys.update(f.get("message") for f in manifest.findall(".//field") if f.get("message"))
     dispatcher = (SOURCE / "src/Dispatcher/Dispatcher.php").read_text(encoding="utf-8")
     keys.update(re.findall(r"Text::_\('(MOD_[A-Z0-9_]+)'\)", dispatcher))
     for lang in ("en-GB", "tr-TR"):
