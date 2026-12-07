@@ -21,11 +21,11 @@ Installer, installer tests/docs, release builder, fixture builders, static/brows
 | ID | Priority | Status | Required closure |
 | --- | --- | --- | --- |
 | SEC-001 | High-priority release hold; actual impact not demonstrated | Scoped remediation verified; release scope review pending | Harden local filesystem boundary handling, including Windows junction/reparse points, across installer and relevant inventory/evidence tools. Reject unsafe paths before reads/writes/removal; preserve supported Python baseline or explicitly revise it. Add synthetic and real Windows regression coverage, including normal installs, external sentinel preservation and refusal cases. No hostile/concurrent local-user safety claim. |
-| SEC-002 | Medium | Open | Resolve and pin verified full commit SHAs for checkout/upload-artifact; document provenance and run CI. |
+| SEC-002 | Medium | SHA pinning implemented; CI pending | Resolve and pin verified full commit SHAs for checkout/upload-artifact; document provenance and run CI. |
 | SEC-003 | Medium | Open | Capture platform-specific image provenance, actual CMS/PHP/DB versions and digests; pin reviewed image digests and define update policy. Review supported image security status before claiming compatibility. |
 | SEC-004 | Required review | Incomplete | Inventory Playwright 1.57.0, axe-core 4.14.1, browser binary, Python transitive dependencies, actions and Docker images; obtain current advisory scan and license/notice evidence. Top-level version pins alone are not a complete lock or vulnerability audit. |
 | SEC-005 | Required verification | Partial | All seven SKILL.md headers manually inspected: required names match directory names, descriptions are descriptive and metadata values are strings. Run upstream skills-ref validator for each skill, check local references and include validation evidence. Current installer deliberately checks only a scalar subset. |
-| QA-001 | Medium, functional release gate for notice fixture | Implementation and CI probe added; verification pending | Address plain-text character preservation in the repository notice module, not just the privately generated example. Test actual Joomla form validation/save/reopen plus safe rendering on both target versions; include malformed and over-limit input and preserve default behavior. Existing direct-DB fixture tests do not prove form filtering behavior. |
+| QA-001 | Medium, functional release gate for notice fixture | Implemented form regression verified; malformed input and lifecycle scope pending | Address plain-text character preservation in the repository notice module, not just the privately generated example. Test actual Joomla form validation/save/reopen plus safe rendering on both target versions; include malformed and over-limit input and preserve default behavior. Existing direct-DB fixture tests do not prove form filtering behavior. |
 | GOV-001 | Required maintainer decision | Open | Confirm GPL v2 distribution scope, third-party notices, branding/trademark wording and monitored security mailbox. Keep Hallmark inspiration independent; no upstream code/assets introduced by this review. |
 | REL-001 | Required maintainer decision and evidence | Open | Approve exact development-only alpha scope, deferred checks and compatibility wording; complete required gates at a reviewed revision. Formal native agent discovery/invocation remains incomplete; no benchmark superiority claim. |
 
@@ -65,3 +65,16 @@ No licenses, branding, credentials, hosting settings, tag or release changed. Ga
 - SEC-001 follow-up: [CI 47805977069](https://github.com/joomtheme/JoomCraft/actions/runs/47805977069) completed all five jobs successfully (static, Windows, Joomla 5, Joomla 6, candidate) at the final filesystem hardening revision. This validates the implemented scope, not arbitrary hostile filesystem behavior or standalone untrusted fixture builders.
 
 Gate A remains open. No release or deployment authorized.
+
+## QA-001 verification and SEC-002 remediation
+
+- [CI 47812805145](https://github.com/joomtheme/JoomCraft/actions/runs/47812805145) passed all five jobs at `ceb2da1746074addbcc51aaa0e026ddbc313cd07`, including the administrator-form regression on both target images. Test revisions account for the disposable user's guided-tour preference, version-specific form identity and optional empty values represented as null by Registry. This is scoped evidence for literal-text preservation, escaped guest rendering, excessive-length/control-character rejection and default restoration; malformed UTF-8, non-string input and complete upgrade/uninstall coverage remain pending.
+- SEC-002: all seven external action uses in the single CI workflow now reference full commit SHAs. The pins were taken from successful run 47812805145 download logs and independently resolved in the canonical upstream repositories. No major-version upgrade was made in this change.
+
+| Action | Immutable source revision |
+| --- | --- |
+| checkout | [11d5960a326750d5838078e36cf38b85af677262](https://github.com/actions/checkout/commit/11d5960a326750d5838078e36cf38b85af677262) |
+| upload-artifact | [ea165f8d65b6e75b540449e92b4886f43607fa02](https://github.com/actions/upload-artifact/commit/ea165f8d65b6e75b540449e92b4886f43607fa02) |
+
+- Preserve contents: read, persist-credentials: false, event restrictions and candidate gates. No repository settings, permissions, secrets, triggers, release tags or deployments changed.
+- Maintain these pins through reviewed upstream updates and CI. SHA pinning does not establish vulnerability-free dependencies; Node 20 action runtime deprecation and major-version upgrades, transitive dependencies and advisory review remain separate follow-up items under SEC-004. GitHub guidance: https://docs.github.com/en/actions/reference/security/secure-use. Final pinning CI pending.

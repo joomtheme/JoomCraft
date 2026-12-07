@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # reviewed v4
         with:
           persist-credentials: false
       - name: Runtime tools
@@ -48,7 +48,7 @@ jobs:
           php -n -l docker/module-fixture.php
       - name: Publish static report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # reviewed v4
         with:
           name: joomlint-static
           path: static-report.json
@@ -57,7 +57,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # reviewed v4
         with:
           persist-credentials: false
       - name: Python runtime
@@ -81,7 +81,7 @@ jobs:
       matrix:
         joomla: ['5', '6']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # reviewed v4
         with:
           persist-credentials: false
       - name: Docker availability
@@ -99,7 +99,7 @@ jobs:
         run: python3 docker/smoke.py --joomla ${{ matrix.joomla }} --report runtime-report.json --browser-out browser-report --axe packages/joomlint/browser/node_modules/axe-core/axe.min.js --with-module
       - name: Publish runtime report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # reviewed v4
         with:
           name: joomlab-joomla-${{ matrix.joomla }}
           path: |
@@ -112,7 +112,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # reviewed v4
         with:
           persist-credentials: false
       - name: Build and verify reproducible release candidates
@@ -150,7 +150,7 @@ jobs:
             test -z "$(find "$project" -type f -print)"
           done
       - name: Upload review-only candidate archives
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # reviewed v4
         with:
           name: joomcraft-0.1.0-alpha.1-candidate
           path: ${{ runner.temp }}/joomcraft-candidate/
