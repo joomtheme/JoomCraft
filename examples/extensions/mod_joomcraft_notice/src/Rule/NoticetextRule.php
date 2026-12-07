@@ -18,6 +18,12 @@ final class NoticetextRule extends FormRule
         // Optional single-line plain text, max 500 Unicode code points.
         // Reject malformed UTF-8, non-string values and control/line separators.
         // HTML-looking text is allowed as literal text; escape it on output.
+        // Joomla Form::validate retrieves values through Registry::get().
+        // An empty optional value is returned as null, not an empty string.
+        if ($value === null || $value === '') {
+            return !in_array((string) $element['required'], ['true', 'required'], true);
+        }
+
         return is_string($value)
             && strlen($value) <= 2000
             && preg_match('/\A[^\p{Cc}\p{Zl}\p{Zp}]{0,500}\z/u', $value) === 1;

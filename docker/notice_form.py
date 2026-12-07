@@ -1,5 +1,5 @@
 """Exercise the actual Joomla administrator save path in a disposable lab."""
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 FIELD = 'input[name="jform[params][message]"]'
 INVALID = "Use at most 500 characters of single-line plain text without control characters."
@@ -78,7 +78,21 @@ def audit(base, password, module_id):
                     ensure(response is not None and response.ok)
                     page.locator("#module-form").wait_for(state="attached")
                     page.locator(FIELD).wait_for(state="attached")
-                    ensure(page.locator('#module-form input[name="jform[id]"]').input_value() == str(module_id))
+                    # Joomla 5 uses the record ID in the form action; Joomla 6
+                    # additionally renders a hidden jform[id]. Check the action
+                    # on both versions instead of requiring a version-specific field.
+                    form = page.locator("#module-form")
+                    action = urlsplit(urljoin(page.url, form.get_attribute("action") or ""))
+                    query = parse_qs(action.query)
+                    diagnostics["form_record_matches"] = (
+                        (action.scheme, action.netloc) == (origin.scheme, origin.netloc)
+                        and action.path == "/administrator/index.php"
+                        and query.get("option") == ["com_modules"]
+                        and query.get("id") == [str(module_id)])
+                    ensure(diagnostics["form_record_matches"])
+                    id_field = form.locator('input[name="jform[id]"]')
+                    if id_field.count():
+                        ensure(id_field.count() == 1 and id_field.input_value() == str(module_id))
 
                 def submit(value):
                     # Submit the real form and CSRF token, bypassing browser maxlength
@@ -127,8 +141,11 @@ def audit(base, password, module_id):
                     passed(step)
                 step = "notice empty text restores default after form save"
                 submit("")
+                diagnostics["empty_value_validation_error"] = page.get_by_text(INVALID, exact=False).count() > 0
+                ensure(not diagnostics["empty_value_validation_error"])
                 reopen()
-                ensure(page.locator(FIELD).input_value() == "")
+                diagnostics["empty_value_reopened"] = page.locator(FIELD).input_value() == ""
+                ensure(diagnostics["empty_value_reopened"])
                 frontend("Welcome to JoomCraft.")
                 passed(step)
             finally:
