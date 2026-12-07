@@ -25,13 +25,17 @@ AI can generate PHP and HTML. But writing code is not craftsmanship. JoomCraft a
 | joomla-critic (JoomCritic) | Independent evidence-based design review |
 | joomla-component, joomla-module, joomla-plugin (JoomForge) | Native extension engineering |
 
-Initial targets: Joomla 5.4 and 6.x, with exact releases and runtime requirements to be pinned and tested. Codex, Claude Code and other Agent Skills-compatible clients are intended targets, not verified integrations.
+Initial targets: Joomla 5.4 and 6.x, with exact releases and runtime requirements to be pinned and tested. An exploratory Windows/Codex trial has been recorded; formal Codex, Claude Code and Cursor compatibility remains unverified.
 
 ## Install skills (development preview)
 
-From a reviewed local checkout, run `python3 scripts/install.py install --agent codex --project /path/to/project`. Use `claude` or `cursor` for other target folders, and `--dry-run` to preview. The installer does not overwrite existing skills. [Installation guide](scripts/README.md). Actual agent discovery remains unverified.
+From a reviewed local checkout, run `python3 scripts/install.py install --agent codex --project /path/to/project`. Use `claude` or `cursor` for other target folders, and `--dry-run` to preview. The installer does not overwrite existing skills. [Installation guide](scripts/README.md). In a manual Windows trial, Codex reported discovery of all seven skills after correcting a workspace mismatch; native discovery traces remain pending.
 
-[Agent validation protocol](docs/agent-validation/README.md) — nine read-only probes per client; actual client trials pending.
+[Agent validation protocol](docs/agent-validation/README.md) — nine read-only probes per client; formal client validation remains pending.
+
+## First field trial
+
+[Windows / Codex / JoomLab field report](docs/agent-validation/field-trials/2026-12-07-windows-codex.md) (7 December 2026): a generated Joomla module was installed, a plain-text preservation defect was reproduced and fixed, and upgrade and uninstall were observed in a disposable Joomla 6.2.2 image environment. Exploratory manual evidence, not full compatibility or comparative benchmark results.
 
 ## Development tools
 
