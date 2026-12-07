@@ -1,0 +1,68 @@
+name: Showcase gallery preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'showcase/**'
+      - '.github/workflows/showcase-gallery.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Download pinned successful showcase run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run=$(python3 -c 'import json;print(json.load(open("showcase/evidence.json"))["run"])')
+          expected=$(python3 -c 'import json;print(json.load(open("showcase/evidence.json"))["revision"])')
+          test "$(gh run view "$run" --json conclusion --jq .conclusion)" = success
+          test "$(gh run view "$run" --json headSha --jq .headSha)" = "$expected"
+          gh run download "$run" --pattern 'showcase-*' --dir "$RUNNER_TEMP/showcase-evidence"
+      - name: Build bilingual gallery from verified screenshots and reports
+        run: |
+          python3 showcase/build.py --evidence "$RUNNER_TEMP/showcase-evidence" --out "$RUNNER_TEMP/gallery"
+          python3 showcase/build.py --evidence "$RUNNER_TEMP/showcase-evidence" --out "$RUNNER_TEMP/gallery-repeat"
+          diff -r "$RUNNER_TEMP/gallery" "$RUNNER_TEMP/gallery-repeat"
+      - name: Install pinned browser tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/gallery-venv"
+          echo "$RUNNER_TEMP/gallery-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/gallery-venv/bin/python" -m pip install -r packages/joomlint/browser/requirements.txt
+          "$RUNNER_TEMP/gallery-venv/bin/python" -m playwright install --with-deps chromium
+          npm install --prefix packages/joomlint/browser --ignore-scripts --no-audit --no-fund
+      - name: Audit both language homepages on loopback
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/gallery" > "$RUNNER_TEMP/gallery-http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fs http://127.0.0.1:8765/ >/dev/null; then break; fi
+            sleep 1
+          done
+          python3 packages/joomlint/browser/audit.py http://127.0.0.1:8765/ --out "$RUNNER_TEMP/gallery-audit-en" --axe packages/joomlint/browser/node_modules/axe-core/axe.min.js
+          python3 packages/joomlint/browser/audit.py http://127.0.0.1:8765/tr/ --out "$RUNNER_TEMP/gallery-audit-tr" --axe packages/joomlint/browser/node_modules/axe-core/axe.min.js
+      - name: Upload review-only static website
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: joomcraft-showcase-preview
+          path: ${{ runner.temp }}/gallery/
+          if-no-files-found: error
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: showcase-gallery-audit
+          path: |
+            ${{ runner.temp }}/gallery-audit-en/
+            ${{ runner.temp }}/gallery-audit-tr/
+          if-no-files-found: ignore

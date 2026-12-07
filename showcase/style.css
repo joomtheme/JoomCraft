@@ -1,0 +1,51 @@
+/* Copyright (C) 2026 Joomla! Türkiye; GPL v2, see root LICENSE. */
+:root { color-scheme:light; --ink:#192a24; --muted:#4c5d54; --paper:#f8f7f2; --line:#d6d9d0; --accent:#a32f22; --focus:#005fcc; }
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+.shell{width:min(100% - 2.5rem,76rem);margin-inline:auto}
+.header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding-block:1.2rem;border-bottom:1px solid var(--line)}
+.wordmark{font:700 1.6rem/1.2 system-ui,sans-serif;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.wordmark span{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:.25rem .9rem}
+nav a{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;font-weight:650;color:var(--ink)}
+main{padding-block:2rem 5rem}
+.eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750;color:var(--muted)}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.08;letter-spacing:-.045em}
+h1{font-size:clamp(2.7rem,2rem + 4vw,5.5rem);margin:.4em 0}
+h2{font-size:clamp(2rem,1.7rem + 2vw,3.3rem);margin:.7em 0 .4em}
+h3{font-size:2rem;margin:.3em 0}
+h1 em{color:var(--accent);font-style:normal}
+.sub{display:block;font:600 1.15rem/1.5 system-ui,sans-serif;letter-spacing:0;color:var(--muted);margin-top:.5rem}
+p{max-width:74ch}
+.lead{font-size:clamp(1.1rem,1rem + .4vw,1.4rem);color:var(--muted);max-width:58ch}
+.hero{padding-block:2rem 4rem;border-bottom:1px solid var(--line);margin-bottom:3rem}
+.actions{display:flex;flex-wrap:wrap;gap:.65rem 1rem;margin:1.75rem 0}
+.actions a{padding:.7rem 1rem;min-height:44px;display:inline-flex;align-items:center;border:1px solid var(--line);font-weight:650}
+.actions .primary{background:var(--ink);color:white;border-color:var(--ink)}
+.gallery{display:grid;gap:1.6rem;margin-top:2rem}
+.design{background:#fff;border:1px solid var(--line);min-width:0}
+.design>a{display:block;border-bottom:1px solid var(--line)}
+img{display:block;max-width:100%;height:auto}
+.design img{width:100%;aspect-ratio:16/10;object-fit:contain;background:#f1f1ed}
+.design-copy{padding:1.4rem}
+.design-copy h3 a{color:var(--ink)}
+.design-copy>a{display:inline-flex;align-items:center;min-height:44px}
+.screens{display:grid;gap:1.5rem;margin-block:2rem;align-items:start}
+figure{margin:0;min-width:0}
+figure img{border:1px solid var(--line)}
+figcaption{color:var(--muted);font-size:.9rem;padding-block:.5rem}
+.mobile{max-width:375px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eaece6;border:1px solid var(--line);padding:1.2rem;max-width:100%}
+.linklist{padding-left:1.4rem;max-width:65ch}
+.linklist a{display:inline-flex;min-height:44px;align-items:center}
+.table-scroll{overflow-x:auto;max-width:100%;margin:2rem 0}
+table{border-collapse:collapse;width:100%;min-width:36rem;background:white;text-align:start}
+th,td{padding:.8rem;border-bottom:1px solid var(--line);text-align:start}
+td a{display:inline-flex;min-height:44px;align-items:center}
+.footer{border-top:1px solid var(--line);padding-block:1.5rem;color:var(--muted);font-size:.9rem}
+.skip{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.skip:focus{position:relative;display:block;width:fit-content;max-width:calc(100% - 2rem);height:auto;clip-path:none;margin:1rem;padding:.75rem;background:white}
+@media(min-width:56rem){.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.screens{grid-template-columns:minmax(0,1fr) minmax(0,23%)}} 

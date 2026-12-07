@@ -1,0 +1,15 @@
+# Showcase visual review — 2026-12-07
+
+Evidence: [showcase CI 47845212543](https://github.com/joomtheme/JoomCraft/actions/runs/47845212543), revision `21998e7645d1845704ce319e6268cec01e8d224a`. All seven showcase jobs and [five main CI jobs](https://github.com/joomtheme/JoomCraft/actions/runs/47845212334) passed. Review by the implementation assistant, not independent JoomCritic review. No synthetic score or WCAG certification.
+
+Inspected actual Joomla 6.2.2 screenshots (1440 and 375 px homepage and first article) from artifacts [Editorial](https://github.com/joomtheme/JoomCraft/actions/runs/47845212543/artifacts/16070518866), [Institutional](https://github.com/joomtheme/JoomCraft/actions/runs/47845212543/artifacts/16071252380) and [Documentation](https://github.com/joomtheme/JoomCraft/actions/runs/47845212543/artifacts/16069953199). All three downloaded reports record 56/56 homepage checks, six native article route checks, no axe violations or incomplete rules for eight viewports, Chromium 143.0.7499.4, PHP 8.4.28 and MariaDB 11.4.14. Joomla 5 jobs passed, but this visual review did not inspect their screenshots. Screenshot hashes recorded in the [gallery manifest](../../showcase/evidence.json).
+
+| Direction | Observed strengths | Improvement | Priority |
+| --- | --- | --- | --- |
+| Editorial | Serif hierarchy, warm canvas, clear article links; mobile stacks naturally | Excess vertical space before lead story and generic fixture masthead; refine spacing and use a configurable demo identity | Medium |
+| Institutional | Distinct navy lead block, clear service cards, mobile readable | Generic fixture heading and low-information sidebar; use specific fictional identity and useful context; avoid implying real services | Medium |
+| Documentation | Desktop rail and active item, legible code blocks | Stacked navigation consumes a large portion of 375 px viewport; provide accessible compact navigation without hiding links from keyboard | Medium |
+
+All three show the shared JoomLab Fixture name and explicit fictional content. Preserve these screenshots as historical evidence; do not retouch them or claim the proposed improvements are implemented. The current render is a functional first version, not final visual sign-off. A separate reviewer should inspect all target screenshots and expanded content states using the JoomCritic rubric. Category/pagination, long-content stress, full keyboard/zoom, Turkish content, RTL, upgrade/uninstall, broader ACL/form coverage remain pending.
+
+Security remediation run [47838553713](https://github.com/joomtheme/JoomCraft/actions/runs/47838553713) reduced high/critical scanner entries 252→118 per Joomla image and 26→0 MariaDB, with both original integration probes passing on derived candidates. These are findings, not unique vulnerabilities; 236 remaining Joomla entries require review and had no reported fixed version in that scan. Derived images are not yet the default or released. Gate A remains open. No release/hosting approval.

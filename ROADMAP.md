@@ -71,9 +71,9 @@ Exit gate: required checks run reproducibly and known blocking defects are detec
 See the [alpha completion plan](docs/release/alpha-completion-plan.md) for ordered delivery gates and proposed scope.
 
 - [ ] Complete security, dependency, skill format and release scope audit
-- [x] Implement initial original Editorial, Institutional and Documentation native template sources and synthetic sample content fixture (CI verification pending)
-- [ ] Validate each showcase entry in JoomLab with screenshots and evidence
-- [ ] Build bilingual static showcase and installation documentation
+- [x] Implement initial original Editorial, Institutional and Documentation native template sources and synthetic sample content fixture (CI 47845212543 passed)
+- [x] Validate initial showcase fixtures on both targets with screenshots and automated evidence (CI 47845212543; independent visual review and expanded coverage pending)
+- [x] Implement bilingual review-only static showcase and installation documentation (preview CI verification pending)
 - [ ] Obtain hosting/deployment and narrowed alpha scope approval; publish only after required gates pass
 
 Portfolio, Events and Community designs are deferred beyond the first alpha.

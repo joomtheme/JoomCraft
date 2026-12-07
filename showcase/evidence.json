@@ -1,0 +1,39 @@
+{
+  "repository": "joomtheme/JoomCraft",
+  "run": 47845212543,
+  "revision": "21998e7645d1845704ce319e6268cec01e8d224a",
+  "artifacts": {
+    "editorial": {
+      "5": 16069763445,
+      "6": 16070518866
+    },
+    "institutional": {
+      "5": 16069763387,
+      "6": 16071252380
+    },
+    "documentation": {
+      "5": 16072280041,
+      "6": 16069953199
+    }
+  },
+  "screenshots": {
+    "editorial": [
+      "c6ced36f94c85670699591b8d6d97f91c528a9d1660a8455b42c4df1657dfd61",
+      "cc66a66ba803ec76276ffe6b879cb7f3ec0ccdf68eaac9b9724bdf312607a900",
+      "f7265feafcdd9935b4da5badb1120d8a71e1d1cbea4390d2a348e0fd647c9e1e",
+      "a5d6a21c40206a7db82b554a8f7d971aca973108d601d007e0af10f1f2f48f19"
+    ],
+    "institutional": [
+      "932da2cc921a7cd62055f5ca727f4f6b97639f24eddf0a8f0f88b02e5e5b8447",
+      "dbdb7b7b1515991b1ace80ef18b1e711930b7820ec7ed3029967b279464b6513",
+      "d6bbe180ac6ff5ae25752e2a827eed272947728a9df454bedcf8c410a6f2a8fc",
+      "eef2cc51ea3d928cd3bd175c7730d0d3c3ce246679668759346917fe2e6171fd"
+    ],
+    "documentation": [
+      "a9e8e3170327ba4ed49fefc8a8cc22e3c5e56557cee6dfccc168665858bff9a6",
+      "3376c2967818a0323e9648a0c9241fcd4e26542725c7960b9150f6a6676ff630",
+      "ed16590c9ab43eae471db7a25f784ce6f2e528da665c6ed455a6dacc52c04ce1",
+      "bb489d67d062ac035d43265c15e0cc08bb02d774fc4c68b896660705212ead59"
+    ]
+  }
+}
