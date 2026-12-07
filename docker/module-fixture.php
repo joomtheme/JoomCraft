@@ -38,7 +38,7 @@ try {
     $insert->bind_param('i', $id);
     $insert->execute();
     $db->commit();
-    echo "Fixture module state selected\n";
+    echo "Fixture module state selected: $id\n";
 } catch (Throwable $e) {
     $db->rollback();
     fwrite(STDERR, "Fixture module setup failed\n");
