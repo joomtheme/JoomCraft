@@ -39,3 +39,7 @@ CI runs known good/bad browser fixtures before the Joomla matrix audit. The firs
 ## JoomForge notice module fixture
 
 Append `--with-module` to either smoke command to build and install the notice module, configure its single test instance in the starter template header, check default and changed text, verify HTML escaping, unpublish it and verify absence, then republish the default notice before browser checks. CI runs this option on both target images. The database helper is fixture-only and guarded; it is not a supported production configuration method. The module-enabled smoke and browser checks passed on both target images in [CI run 47652283574](https://github.com/joomtheme/JoomCraft/actions/runs/47652283574).
+
+### Notice administrator form regression (QA-001)
+
+With both `--with-module` and `--browser-out`, JoomLab additionally logs into the disposable administrator using its generated credential, edits the installed notice instance, submits the native form with its CSRF token, reopens it and checks independent guest rendering. Tests literal comparison characters and HTML-looking text, rejects excessive length and a control character through the server, and restores the empty/default state. No administrator screenshots, credentials or full response bodies are saved by this probe. Without browser dependencies the form check is explicitly skipped. Both CI integration jobs require it. Results are pending for the first implementation revision; this is not comprehensive ACL, CSRF or XSS testing.
