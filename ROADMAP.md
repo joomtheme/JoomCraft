@@ -66,6 +66,18 @@ Exit gate: required checks run reproducibly and known blocking defects are detec
 - [x] Observe generated module install, upgrade, defect regression and uninstall in a manual Joomla 6.2.2 image trial (see field report above)
 - [ ] Automate install, upgrade and uninstall lifecycle checks across claimed targets
 
+## Alpha completion and showcase
+
+See the [alpha completion plan](docs/release/alpha-completion-plan.md) for ordered delivery gates and proposed scope.
+
+- [ ] Complete security, dependency, skill format and release scope audit
+- [ ] Implement original Editorial, Institutional and Documentation native Joomla demo templates with reproducible sample content
+- [ ] Validate each showcase entry in JoomLab with screenshots and evidence
+- [ ] Build bilingual static showcase and installation documentation
+- [ ] Obtain hosting/deployment and narrowed alpha scope approval; publish only after required gates pass
+
+Portfolio, Events and Community designs are deferred beyond the first alpha.
+
 ## Release engineering — proposed v0.1.0-alpha.1
 
 - [x] Add changelog, security reporting policy and release checklist
@@ -89,4 +101,4 @@ Exit gate: required checks run reproducibly and known blocking defects are detec
 - [ ] Publish documentation and supported compatibility matrix
 - [ ] Release after security, installation and required test gates pass
 
-No benchmark results exist yet. The first showcase candidate is a native template for Joomla Türkiye, subject to maintainer approval and testing.
+No benchmark results exist yet. The initial showcase scope is proposed in the alpha completion plan; a Joomla Türkiye production template or deployment remains subject to separate maintainer approval and testing.
