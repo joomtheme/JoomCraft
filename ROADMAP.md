@@ -22,7 +22,8 @@ Draft scope; dates and versions are planning targets, not commitments.
 - [x] Implement agent validation workspaces, nine-case catalog and observer evidence checker
 - [x] Add synthetic validation tests and wire them into CI
 - [ ] Verify validation protocol tests in CI
-- [ ] Verify skill discovery in actual Codex, Claude Code and Cursor sessions
+- [x] Record exploratory Windows/Codex installer and skill discovery/task behavior ([field trial](docs/agent-validation/field-trials/2026-12-07-windows-codex.md)); agent self-report, native traces pending
+- [ ] Complete exact client protocol with native discovery/invocation evidence for Codex, Claude Code and Cursor
 - [x] Add native Joomla template fixture source and ZIP builder
 - [x] Execute ZIP builder and PHP syntax checks in first static CI run
 - [ ] Add one override fixture
@@ -62,7 +63,8 @@ Exit gate: required checks run reproducibly and known blocking defects are detec
 - [x] Verify module fixture static and runtime checks on both targets (run 47652283574)
 - [ ] Add component and plugin implementation fixtures
 - [ ] ACL, multilingual behavior and security fixtures
-- [ ] Install, upgrade and uninstall lifecycle checks
+- [x] Observe generated module install, upgrade, defect regression and uninstall in a manual Joomla 6.2.2 image trial (see field report above)
+- [ ] Automate install, upgrade and uninstall lifecycle checks across claimed targets
 
 ## Release engineering — proposed v0.1.0-alpha.1
 
