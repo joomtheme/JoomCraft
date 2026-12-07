@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import stat
 import sys
 
 SOURCE = Path(__file__).resolve().parents[1] / "skills"
@@ -14,14 +15,52 @@ TARGETS = {"codex": ".agents/skills", "claude": ".claude/skills", "cursor": ".cu
 MARKER = ".joomcraft-install.json"
 
 
+def checked_stat(path):
+    """Inspect a single entry without following symlinks or Windows junctions."""
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    # Python 3.9+ exposes Windows file attributes on stat_result.
+    # Refuse all detected reparse points, not just symlinks.
+    if (stat.S_ISLNK(info.st_mode)
+            or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+            or not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode))):
+        raise ValueError(f"Unsafe filesystem entry: {path}")
+    return info
+
+
+def checked_path(path):
+    """Check ancestors before inspecting the final entry; no concurrent edits supported."""
+    path = Path(path)
+    if ".." in path.parts:
+        raise ValueError(f"Parent traversal is not supported: {path}")
+    path = path.absolute()
+    for parent in reversed(path.parents):
+        info = checked_stat(parent)
+        if info is not None and not stat.S_ISDIR(info.st_mode):
+            raise ValueError(f"Expected directory: {parent}")
+    return checked_stat(path)
+
+
 def safe_tree(root):
-    if root.is_symlink() or not root.is_dir():
+    info = checked_path(root)
+    if info is None or not stat.S_ISDIR(info.st_mode):
         raise ValueError(f"Expected real directory: {root}")
     files = {}
-    for p in sorted(root.rglob("*")):
-        if p.is_symlink() or not (p.is_dir() or p.is_file()):
-            raise ValueError(f"Unsupported entry: {p}")
-        files[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+    pending = [root]
+    while pending:
+        directory = pending.pop()
+        for p in sorted(directory.iterdir()):
+            info = checked_stat(p)
+            if info is None:
+                raise ValueError(f"Entry disappeared: {p}")
+            rel = p.relative_to(root).as_posix()
+            if stat.S_ISDIR(info.st_mode):
+                files[rel] = None
+                pending.append(p)
+            else:
+                files[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
     return files
 
 
@@ -47,14 +86,14 @@ def validate_source(source, name):
 
 
 def target_root(project, agent):
-    project = project.absolute()
-    if project.is_symlink() or not project.is_dir():
+    info = checked_path(project)
+    if info is None or not stat.S_ISDIR(info.st_mode):
         raise ValueError("Project must be an existing real directory")
-    project = project.resolve()
-    target = project
+    target = project.absolute()
     for part in TARGETS[agent].split("/"):
         target = target / part
-        if target.is_symlink() or (target.exists() and not target.is_dir()):
+        info = checked_stat(target)
+        if info is not None and not stat.S_ISDIR(info.st_mode):
             raise ValueError(f"Unsafe target path: {target}")
     return target
 
@@ -78,7 +117,7 @@ def operate(command, project, agent, names, dry_run=False, source=SOURCE):
         if name not in SKILLS:
             raise ValueError("Unknown skill: " + name)
         dest = target / name
-        exists = dest.exists() or dest.is_symlink()
+        exists = checked_stat(dest) is not None
         if command == "install":
             inventory = validate_source(source / name, name)
             if exists:
