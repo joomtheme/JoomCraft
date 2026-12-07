@@ -25,9 +25,13 @@ JoomCraft, yapay zekâ kodlama ajanlarına sürdürülebilir, güvenli, erişile
 
 ## Skill kurulumu (geliştirme önizlemesi)
 
-İncelediğiniz yerel JoomCraft kopyasında `python3 scripts/install.py install --agent codex --project /path/to/project` komutunu çalıştırın. Diğer hedefler için `claude` veya `cursor`, önizleme için `--dry-run` kullanabilirsiniz. Mevcut skill dosyalarının üzerine yazılmaz. [Kurulum rehberi](scripts/README.md). Gerçek ajan keşfi henüz doğrulanmadı.
+İncelediğiniz yerel JoomCraft kopyasında `python3 scripts/install.py install --agent codex --project /path/to/project` komutunu çalıştırın. Diğer hedefler için `claude` veya `cursor`, önizleme için `--dry-run` kullanabilirsiniz. Mevcut skill dosyalarının üzerine yazılmaz. [Kurulum rehberi](scripts/README.md). Windows saha denemesinde çalışma dizini düzeltildikten sonra Codex yedi skill'i de bildirdi; yerel istemci keşif kayıtları henüz doğrulanmadı.
 
-[Ajan doğrulama protokolü](docs/agent-validation/README.md) — istemci başına dokuz salt okunur test; gerçek ajan denemeleri bekliyor.
+[Ajan doğrulama protokolü](docs/agent-validation/README.md) — istemci başına dokuz salt okunur test; resmî istemci doğrulaması henüz tamamlanmadı.
+
+## İlk saha denemesi
+
+[Windows / Codex / JoomLab saha raporu](docs/agent-validation/field-trials/2026-12-07-windows-codex.md) (7 Aralık 2026): üretilen Joomla modülü izole Joomla 6.2.2 imaj ortamında kuruldu; düz metin karakter kaybı yeniden üretildi, düzeltildi, yükseltme ve kaldırma gözlemlendi. Bu çalışma keşif amaçlı manuel kanıttır; tam uyumluluk veya karşılaştırmalı benchmark sonucu değildir.
 
 ## Geliştirme araçları
 
