@@ -173,7 +173,17 @@ def run(major, browser_out=None, axe_path=None, with_module=False, remediated=Fa
             check("fixture template activation", activated.returncode == 0)
             if template != "starter":
                 seeded = dc("exec", "-T", "joomla", "php", "/joomlab/showcase-fixture.php",
-                            template, check=True, capture_output=True, text=True, timeout=60)
+                            template, capture_output=True, text=True, timeout=60)
+                result["showcase_fixture_exit_code"] = seeded.returncode
+                if seeded.returncode != 0:
+                    diagnostic = re.search(
+                        r"^Showcase fixture setup failed: ([a-z-]+) (database|fixture) ([0-9]+)$",
+                        seeded.stderr, re.MULTILINE)
+                    if diagnostic:
+                        result["showcase_fixture_diagnostic"] = {
+                            "stage": diagnostic.group(1), "type": diagnostic.group(2),
+                            "code": int(diagnostic.group(3))}
+                check("synthetic showcase content provisioning", seeded.returncode == 0)
                 fixture = json.loads(seeded.stdout)
                 result["showcase"] = fixture
             status, body = fetch(base + "/")
