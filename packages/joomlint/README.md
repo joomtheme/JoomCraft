@@ -13,13 +13,13 @@ From repository root:
     python3 packages/joomlint/joomlint.py scan /path/to/unpacked-template
     python3 packages/joomlint/joomlint.py scan /path/to/unpacked-template --format json
 
-Use an extracted package, not a repository root. For the starter example, build the package and extract it into a disposable directory first so that the LICENSE file is included. Do not scan a directory being concurrently modified. Use a restricted isolated environment for untrusted inputs.
+Use an extracted package, not a repository root. For the starter example, build the package and extract it into a disposable directory first so that the LICENSE file is included. Use ordinary local paths, not junctions or cloud placeholders. Do not scan a directory being concurrently modified. These checks are not a filesystem sandbox. Use a restricted isolated environment for untrusted inputs.
 
 ## Implemented checks
 
 | ID | Scope |
 | --- | --- |
-| JL-001 | Bounded directory inventory; reject symlinks and special files |
+| JL-001 | Bounded directory inventory; reject symlinks, detected Windows reparse points, linked ancestors and special files |
 | JL-002 | XML parse and basic standalone site template identity; reject DTD/entities |
 | JL-003 | Declared file/folder/language source paths and index.php |
 | JL-004 | Optional root asset JSON and basic name/type uniqueness |
