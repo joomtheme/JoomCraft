@@ -68,6 +68,9 @@ jobs:
         run: python -m unittest discover -s scripts -p 'test_install.py' -v
       - name: Agent evidence tests including real Windows junctions
         run: python -m unittest discover -s scripts -p 'test_agent_validation.py' -v
+      - name: Scanner filesystem boundary tests
+        working-directory: packages/joomlint
+        run: python -m unittest -v test_joomlint.ScannerTests.test_junction test_joomlint.ScannerTests.test_reparse_attribute
   integration:
     if: github.event_name != 'pull_request'
     needs: static
