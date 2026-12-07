@@ -5,6 +5,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -12,6 +13,16 @@ import xml.etree.ElementTree as ET
 VERSION = "0.1.0-dev"
 LIMIT = 2 * 1024 * 1024
 MAX_ENTRIES = 2000
+
+
+def checked_entry(path):
+    """Reject links, detected Windows reparse points and special entries."""
+    info = path.lstat()
+    if (stat.S_ISLNK(info.st_mode)
+            or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+            or not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode))):
+        raise ValueError("linked or special filesystem entry")
+    return info
 
 
 def read_text(path):
@@ -40,20 +51,21 @@ def scan(root):
 
     root = Path(root).absolute()
     try:
-        if root.is_symlink() or not root.is_dir():
-            raise ValueError("expected a real package directory")
-        root = root.resolve()
+        if ".." in root.parts:
+            raise ValueError("parent traversal not supported")
+        for directory in (*reversed(root.parents), root):
+            if not stat.S_ISDIR(checked_entry(directory).st_mode):
+                raise ValueError("expected a real package directory")
         files, dirs = set(), set()
         for current, children, names in os.walk(root, followlinks=False, onerror=lambda e: (_ for _ in ()).throw(e)):
             for name in children + names:
                 p = Path(current) / name
                 rel = p.relative_to(root).as_posix()
-                if p.is_symlink() or not (p.is_file() or p.is_dir()):
-                    raise ValueError("symlink or special file in package")
-                (dirs if p.is_dir() else files).add(rel)
+                info = checked_entry(p)
+                (dirs if stat.S_ISDIR(info.st_mode) else files).add(rel)
                 if len(files) + len(dirs) > MAX_ENTRIES:
                     raise ValueError("package exceeds entry limit")
-        add("JL-001", "pass", "Package inventory is within limits; no symlinks or special files")
+        add("JL-001", "pass", "Package inventory is within limits; no detected links, reparse points or special files")
     except (OSError, ValueError):
         add("JL-001", "error", "Cannot safely inventory package directory")
         return report()
