@@ -20,7 +20,7 @@ Installer, installer tests/docs, release builder, fixture builders, static/brows
 
 | ID | Priority | Status | Required closure |
 | --- | --- | --- | --- |
-| SEC-001 | High-priority release hold; actual impact not demonstrated | Open | Harden local filesystem boundary handling, including Windows junction/reparse points, across installer and relevant inventory/evidence tools. Reject unsafe paths before reads/writes/removal; preserve supported Python baseline or explicitly revise it. Add synthetic and real Windows regression coverage, including normal installs, external sentinel preservation and refusal cases. No hostile/concurrent local-user safety claim. |
+| SEC-001 | High-priority release hold; actual impact not demonstrated | Remediation implemented; final CI pending | Harden local filesystem boundary handling, including Windows junction/reparse points, across installer and relevant inventory/evidence tools. Reject unsafe paths before reads/writes/removal; preserve supported Python baseline or explicitly revise it. Add synthetic and real Windows regression coverage, including normal installs, external sentinel preservation and refusal cases. No hostile/concurrent local-user safety claim. |
 | SEC-002 | Medium | Open | Resolve and pin verified full commit SHAs for checkout/upload-artifact; document provenance and run CI. |
 | SEC-003 | Medium | Open | Capture platform-specific image provenance, actual CMS/PHP/DB versions and digests; pin reviewed image digests and define update policy. Review supported image security status before claiming compatibility. |
 | SEC-004 | Required review | Incomplete | Inventory Playwright 1.57.0, axe-core 4.14.1, browser binary, Python transitive dependencies, actions and Docker images; obtain current advisory scan and license/notice evidence. Top-level version pins alone are not a complete lock or vulnerability audit. |
@@ -47,4 +47,11 @@ QA-001 follows the [field trial](../agent-validation/field-trials/2026-12-07-win
 3. Verified dependency/action/image pins, advisory and license evidence; full skill validation.
 4. Review exact candidate CI, document unresolved scope and maintainer decisions; close Gate A only when required findings are resolved or legitimately outside explicitly approved scope.
 
-No application source, workflows, licenses, credentials, hosting settings, tag or release changed by this audit record. Gate B demo implementation remains next after Gate A.
+## Remediation checkpoint — SEC-001
+
+- Installer filesystem inspection now uses non-following metadata checks before descending into directories; detected Windows reparse points, symlinks, special entries and linked ancestors are refused. The agent validation reader and release candidate builder use the same boundary checks. JoomLint includes equivalent checks without introducing an external runtime dependency.
+- Windows CI is now a required candidate dependency. [Run 47805672385](https://github.com/joomtheme/JoomCraft/actions/runs/47805672385) completed all 16 installer and 10 agent-validation tests successfully, without skips, including four real junction regression cases. Linux static checks passed in the same run.
+- [Run 47805498826](https://github.com/joomtheme/JoomCraft/actions/runs/47805498826) recorded a browser fixture error at 375px in the Joomla 6 job; the precise cause was not established. Later [run 47805702252](https://github.com/joomtheme/JoomCraft/actions/runs/47805702252) passed static, Windows installer and both Joomla integration jobs, with candidate queued at inspection. Do not suppress or relabel browser errors.
+- Latest scanner/release hardening revision `51b568e7b3a10e61ef9e5b668addc3f0b15cc228`: [CI 47805977069](https://github.com/joomtheme/JoomCraft/actions/runs/47805977069) in progress at inspection. Final combined CI and scope review remain required before closing SEC-001. Filesystem hardening is not a sandbox or a concurrent-modification defense; standalone fixture builders still require a reviewed trusted checkout.
+
+No licenses, branding, credentials, hosting settings, tag or release changed. Gate A remains open; QA-001 and the remaining findings still require work.
