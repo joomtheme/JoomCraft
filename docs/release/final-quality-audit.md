@@ -48,3 +48,34 @@ Propose three review-only distributions: seven draft skills + project-local inst
 - Assess remaining package risks and browser, host and action-runtime advisories. No unresolved applicable blocking high/critical issue in approved scope.
 - Confirm monitored security contact, GPL/third-party notices and branding/trademark requirements. Approve exact version/revision and distribution scope.
 - Approve GitHub Pages hosting separately and publish only on explicit authorization. No settings, release or tag changed.
+
+## 2026-12-08 — verification checkpoint
+
+Reviewed baseline: [b5248a3](https://github.com/joomtheme/JoomCraft/commit/b5248a34b560ad6a9ff536439a06014fef8cb176). All 15 jobs across five workflows succeeded. Decision remains HOLD; successful scan execution is not security clearance.
+
+| Workflow | Run | Jobs |
+| --- | --- | --- |
+| Main CI | [47849621911](https://github.com/joomtheme/JoomCraft/actions/runs/47849621911) | 5/5 |
+| Showcase | [47849621728](https://github.com/joomtheme/JoomCraft/actions/runs/47849621728) | 7/7 |
+| Gallery | [47849621966](https://github.com/joomtheme/JoomCraft/actions/runs/47849621966) | 1/1 |
+| Dependency review | [47849622309](https://github.com/joomtheme/JoomCraft/actions/runs/47849622309) | 1/1 |
+| Image remediation | [47849622580](https://github.com/joomtheme/JoomCraft/actions/runs/47849622580) | 1/1 |
+
+Actual downloaded evidence: 16 gallery report files, each with 56 passing checks (896 total), no recorded incomplete axe rules; all six showcase runtime/browser reports passed 56 homepage checks and six native article-route checks per combination, no incomplete axe rules, Chromium 159.0.8154.6. Refreshed screenshot hashes now pin the new showcase run rather than relabel the earlier evidence. Gallery preview artifact [16071054804](https://github.com/joomtheme/JoomCraft/actions/runs/47849621966/artifacts/16071054804) has 16 HTML pages, valid CRC and local LICENSE identical to all six inspected package licenses. New gallery preview after evidence refresh is still required.
+
+Candidate artifact [16072798103](https://github.com/joomtheme/JoomCraft/actions/runs/47849621911/artifacts/16072798103): verified all SHA256SUMS entries, CRC, regular safe archive paths, license equality and provenance at this exact revision. Extracted skills validation and install/status/uninstall repeated successfully in local Python 3.13.5 for three folder targets. No native agent invocation claim.
+
+| Package | SHA-256 |
+| --- | --- |
+| skills | 1f1230ecbfc43d9768b4778c43b6d7bb3857178b61673723327c723edca63bb0 |
+| starter | 532d32b5ab5b2a8115222c1f22d0d5b6058f6f29fc846ba6a93bcc11fdaddf66 |
+| notice | 108a846e1d18e6a83e76a5e7d6ef349909bea4015dd3bb5a7dc86be9b0a4bed1 |
+| showcase documentation (separate CI fixture) | 35e10fe5d2d8fc00bf2448fff0b3434fda4bf96dc6e13f7e199b509fbcb87328 |
+| showcase editorial (separate CI fixture) | 85646d884762bfbb8bdef8fedf13f07c9e2d56ba463f2fd28c1550978631873d |
+| showcase institutional (separate CI fixture) | 8675681f801cae3b3ef63f54a7f54dfae64525ba34e448c12f5695a668aeec18 |
+
+Showcase static artifact [16073925171](https://github.com/joomtheme/JoomCraft/actions/runs/47849621728/artifacts/16073925171): each of three ZIPs has nine files, valid CRC, matching checksum and identical GPL v2 LICENSE. These are review-only source/fixture artifacts, not published releases. Hashes refer to the reviewed historical revision, not subsequent commits.
+
+Dependency artifact [16072178431](https://github.com/joomtheme/JoomCraft/actions/runs/47849622309/artifacts/16072178431): OSV returned zero matches for six declared exact packages (Playwright, greenlet, axe-core, StrictYAML, python-dateutil, six); no browser binary coverage. Remediation artifact [16073572547](https://github.com/joomtheme/JoomCraft/actions/runs/47849622580/artifacts/16073572547) again shows 118 high/critical records per Joomla candidate (66 distinct CVEs shared by both), four deferred records per image, no reported fix; MariaDB zero high/critical. Both runtime checks passed with the new browser. This confirms improvement, not safety. [Risk register](residual-image-risk.md) includes updated vendor checks. Chromium 159.0.8154.6 was announced as beta by Google on November 18, 2026; December 2 early stable Windows/Mac builds 159.0.8154.58/.59 are newer. Do not claim the Playwright binary is the latest patched stable or infer that a platform-specific update fixes every applicable advisory.
+
+Independent JoomCritic remains pending: the author cannot self-certify independence; a separate reviewer must inspect actual screenshots with the rubric. No separate reviewing agent is available in this session. Proposed alpha scope remains limited to development skills/installer and two native fixtures; no production support. Explicit maintainer scope, mailbox and trademark/notice decisions, independent evidence and applicable security closure are outstanding. No deployment, tag or release. New manifest/docs commit requires its own CI review.

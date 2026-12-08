@@ -8,7 +8,7 @@ Draft scope; dates and versions are planning targets, not commitments.
 - [x] Initial project documentation
 - [ ] Confirm license and trademark/branding requirements
 - [ ] Review upstream projects and record reuse versus independent implementation decisions
-- [ ] Define pinned Joomla/PHP/database test matrix
+- [x] Define pinned Joomla/PHP/database test matrix (fixture-specific; security review remains open)
 
 ## Phase 1 — v0.1 / Skills MVP
 
@@ -28,8 +28,8 @@ Draft scope; dates and versions are planning targets, not commitments.
 - [x] Execute ZIP builder and PHP syntax checks in first static CI run
 - [ ] Add one override fixture
 - [x] Draft three initial design systems (editorial, institutional, documentation)
-- [ ] Validate design systems in native Joomla template fixtures
-- [ ] Demonstrate native dynamic content, navigation and module positions
+- [x] Validate three initial design systems in native Joomla fixtures (CI 47849621728; manual review pending)
+- [x] Demonstrate native featured articles, menu routes and module positions (CI 47849621728)
 - [ ] Publish tested installation instructions and known limitations
 
 Exit gate: reproducible template install/render on every claimed target; agent output can be compared with a baseline.
@@ -73,7 +73,7 @@ See the [alpha completion plan](docs/release/alpha-completion-plan.md) for order
 - [ ] Complete security, dependency, skill format and release scope audit
 - [x] Implement initial original Editorial, Institutional and Documentation native template sources and synthetic sample content fixture (CI 47845212543 passed)
 - [x] Validate initial showcase fixtures on both targets with screenshots and automated evidence (CI 47845212543; independent visual review and expanded coverage pending)
-- [x] Implement bilingual review-only static showcase and installation documentation (preview CI verification pending)
+- [x] Implement bilingual review-only static showcase and installation documentation (all 16 pages passed in CI 47849621966; refreshed evidence requires new CI)
 - [ ] Obtain hosting/deployment and narrowed alpha scope approval; publish only after required gates pass
 
 Portfolio, Events and Community designs are deferred beyond the first alpha.

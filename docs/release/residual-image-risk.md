@@ -26,3 +26,12 @@ Critical scanner IDs: CVE-2026-6653 (libxml2) and CVE-2026-143060 (linux-libc-de
 Development-only controls: disposable loopback fixtures, synthetic content, generated credentials, no DB host port, no production use; runner/browser isolation not a hostile-code sandbox. The three proposed candidate ZIPs do not bundle these images. A narrower release requires explicit maintainer scope approval, not a claim that infrastructure findings have been fixed.
 
 Next: repeat scanning with refreshed advisory DB, inspect vendor fix availability, determine applicability and severity, resolve applicable blocking issues or document justified scope decisions. Keep experimental candidates separate from defaults until verified/adopted.
+
+## 2026-12-08 repeat scan and critical vendor review
+
+The new raw scan artifact [16073572547](https://github.com/joomtheme/JoomCraft/actions/runs/47849622580/artifacts/16073572547) was reopened: same 66 CVEs and 118 records per Joomla candidate, 114 affected + 4 fix_deferred each; no reported fixed version. MariaDB remains zero high/critical. Do not conflate the new successful scanner job with closure.
+
+- CVE-2026-6653: Debian tracker currently lists the installed libxml2 source version 2.12.7+dfsg+really2.9.14-2.1+deb13u3 as vulnerable, with trixie no-dsa/minor issue. Scanner critical severity and vendor urgency differ; no safe stable fix is established. XML parser availability warrants review of actual input paths, no blanket exception.
+- CVE-2026-143060: Debian lists trixie security kernel 6.12.121-1 as vulnerable. The finding matches linux-libc-dev headers at that version; this is not the running host kernel or proof that ksmbd is active. Host configuration/version evidence is missing. Keep the finding open pending host review.
+
+Both source references above were checked on 2026-12-08. Remaining high findings still need case-by-case vendor applicability assessment. Do not substitute unstable distribution packages, remove packages merely to suppress scanning or claim risk acceptance from this record. The project release ZIPs do not contain the lab images.

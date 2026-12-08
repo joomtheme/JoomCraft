@@ -24,7 +24,7 @@ All entries describe development changes, not a published release.
 - Seven skills reference-format and local-link validation; Windows filesystem boundary tests; literal-text notice form regression on both CMS targets.
 - Three original native showcase templates and bilingual static gallery; six showcase integration jobs passed in [CI 47845212543](https://github.com/joomtheme/JoomCraft/actions/runs/47845212543), both gallery homepages passed in [CI 47847074853](https://github.com/joomtheme/JoomCraft/actions/runs/47847074853).
 - Immutable official image references and experimental patched-image comparison (not adopted as default); remaining findings require triage.
-- Proposed browser dependency update to Playwright 1.65.3, no raw CLI/container diagnostics in exported smoke reports, gallery GPL v2 license and expanded page audits; verification pending.
+- Playwright 1.65.3 / Chromium 159.0.8154.6 upgrade, removal of raw CLI/container diagnostics from smoke reports, local gallery GPL v2 LICENSE and expanded 16-page audits verified in the five successful workflows at b5248a3. Remaining browser and image advisory review is open. See [final quality audit](docs/release/final-quality-audit.md).
 
 ### Known limitations
 - Formal agent discovery and execution validation (including native traces), semantic skill review and independent JoomCritic evaluation remain incomplete. Reference-format validation has passed. The exploratory Codex trial is not a compatibility certification.
