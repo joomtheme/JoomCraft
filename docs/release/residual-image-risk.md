@@ -35,3 +35,11 @@ The new raw scan artifact [16073572547](https://github.com/joomtheme/JoomCraft/a
 - CVE-2026-143060: Debian lists trixie security kernel 6.12.121-1 as vulnerable. The finding matches linux-libc-dev headers at that version; this is not the running host kernel or proof that ksmbd is active. Host configuration/version evidence is missing. Keep the finding open pending host review.
 
 Both source references above were checked on 2026-12-08. Remaining high findings still need case-by-case vendor applicability assessment. Do not substitute unstable distribution packages, remove packages merely to suppress scanning or claim risk acceptance from this record. The project release ZIPs do not contain the lab images.
+
+## Evidence boundary — 2026-12-08
+
+Artifact 16073572547 inventory: each linux-libc-dev package lists 1,520 files (934 /usr/include, 584 /usr/lib/linux/uapi, two documentation files), no installed kernel image or module listed. All 30 Linux-source records per image match this package. These 60 records require separate host-kernel review, not automatic closure. https://packages.debian.org/trixie/linux-libc-dev. New smoke probes capture daemon, container and Linux runner kernel versions and compare daemon/container equality. Version evidence alone is not a host-security verdict.
+
+Checked Debian [libxml2](https://security-tracker.debian.org/tracker/source-package/libxml2) and [util-linux](https://security-tracker.debian.org/tracker/source-package/util-linux): seven and four recorded CVEs respectively are open in trixie. CVE-2026-74860 concerns Python SAX bindings; scanned inventories contain no Python or python3-libxml2 package, but untracked bindings have not been excluded. No DSA does not mean not affected. Critical CVE-2026-6653 remains open.
+
+New evidence-only reconciliation queries Debian's official JSON data once in CI, hashes the input and each scan, matches binary/source inventory, compares source versions with dpkg, and retains every high/critical record, including unknown and non-Debian records. Even a resolved/not-affected vendor match remains open pending applicability review. CI verification pending. No scan entry suppressed, no unstable suite substitution.

@@ -7,6 +7,8 @@ on:
       - '.github/workflows/image-remediation.yml'
       - 'docker/remediation/**'
       - 'docker/build_remediation.py'
+      - 'docker/risk_review.py'
+      - 'docker/test_risk_review.py'
       - 'docker/smoke.py'
 permissions:
   contents: read
@@ -15,7 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Fetch verified toolchain and scanner
@@ -53,6 +55,12 @@ jobs:
           "$RUNNER_TEMP/remediation-context/gosu" --version
       - name: Build and scan baseline and remediation images
         run: python3 docker/build_remediation.py "$RUNNER_TEMP/remediation-tools/trivy" "$RUNNER_TEMP/remediation-context" remediation-reports
+      - name: Reconcile residual Debian findings with vendor data
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 180 --max-filesize 200000000 https://security-tracker.debian.org/tracker/data/json -o "$RUNNER_TEMP/debian-tracker.json"
+          python3 docker/risk_review.py --reports remediation-reports --tracker "$RUNNER_TEMP/debian-tracker.json" --out remediation-reports/vendor-review.json
       - name: Install existing browser test dependencies
         run: |
           python3 -m venv "$RUNNER_TEMP/remediation-venv"
@@ -69,7 +77,7 @@ jobs:
           python3 docker/smoke.py --joomla 6 --remediated --with-module --report remediation-reports/runtime-6.json --browser-out remediation-reports/browser-6 --axe packages/joomlint/browser/node_modules/axe-core/axe.min.js
       - name: Upload reports only (no images or binaries)
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: image-remediation-evidence
           path: remediation-reports/

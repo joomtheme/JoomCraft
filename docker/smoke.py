@@ -3,6 +3,7 @@ import argparse
 import json
 from html.parser import HTMLParser
 import os
+import platform
 from pathlib import Path
 import re
 import secrets
@@ -249,6 +250,22 @@ def run(major, browser_out=None, axe_path=None, with_module=False, remediated=Fa
                 else:
                     check("pinned image digest " + service,
                           any(x.endswith("@" + digest) for x in repo_digests))
+            # Header package versions do not establish host kernel security.
+            def kernel_value(value):
+                value = value.strip()
+                if not re.fullmatch(r"[A-Za-z0-9.+_-]{1,160}", value):
+                    raise ValueError("Unexpected kernel version")
+                return value
+            kernel = {"daemon": kernel_value(subprocess.check_output(
+                ["docker", "info", "--format", "{{.KernelVersion}}"], text=True, timeout=30))}
+            if platform.system() == "Linux":
+                kernel["runner"] = kernel_value(platform.release())
+            for service in ("joomla", "db"):
+                kernel[service] = kernel_value(dc("exec", "-T", service, "uname", "-r",
+                    capture_output=True, text=True, check=True, timeout=30).stdout)
+            result["kernel_evidence"] = kernel
+            check("container kernel matches Docker daemon",
+                  kernel["joomla"] == kernel["db"] == kernel["daemon"])
             if browser_out is not None:
                 command = [sys.executable, str(ROOT / "packages/joomlint/browser/audit.py"),
                            base + "/", "--out", str(browser_out.resolve())]

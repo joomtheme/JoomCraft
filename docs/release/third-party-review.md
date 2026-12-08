@@ -22,3 +22,7 @@ Joomla! name and logo are trademarks of Open Source Matters, Inc.; consult https
 ## Publication decision
 
 The remaining publication blockers are: new CI at the exact pinned runtime baseline, dependency scan completion and triage (including browser advisories and transitive coverage), client-scope decision, malformed-input/lifecycle coverage or documented authorized deferral, monitored security contact, trademark/branding review and maintainer approval of exact tag/release. No automatic publishing or live site deployment. The static showcase can be planned independently, but release remains on hold until the approved scope's gates pass.
+
+## Node runtime remediation — 2026-12-08
+
+Canonical upstream release metadata, README, action.yml and LICENSE reviewed. checkout v7.0.1 ([3d3c42e](https://github.com/actions/checkout/commit/3d3c42e5aac5ba805825da76410c181273ba90b1)) and upload-artifact v7.0.2 ([cf430e0](https://github.com/actions/upload-artifact/commit/cf430e030ddbb5b0abf93d22962f4752f3646cd9)) use Node 24 and MIT. Existing inputs, read-only permissions, unique artifact names and persist-credentials:false retained. checkout requires runner >=2.327.1. GHES not claimed. Source configuration updated; new CI required. No comprehensive transitive dependency security guarantee.
